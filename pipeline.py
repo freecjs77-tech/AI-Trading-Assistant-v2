@@ -815,16 +815,19 @@ def run_pipeline(project_dir: str, skip_ocr: bool = False, skip_fetch: bool = Fa
                 )
                 _sz = os.path.getsize(_owner_report)
                 print(f"  OK {_owner} report -> {_owner_report} ({_sz:,} bytes)")
-                # Owner 히스토리 업데이트 (거래일에만)
-                if is_trading_day:
+                # Owner 히스토리 업데이트 — 실제 거래 세션(data_date) 키, 신규 세션만
+                _owner_data_date = _owner_market.get("_meta", {}).get("date", today)
+                if _owner_data_date not in _owner_history:
                     _owner_history = save_today(
-                        _owner_history, today, _owner_signals, _owner_market,
+                        _owner_history, _owner_data_date, _owner_signals, _owner_market,
                         f"portfolios/{_owner}.md",
                     )
-                    backfill_prices(_owner_history, today, include_today=auto)
+                    backfill_prices(_owner_history, _owner_data_date, include_today=auto)
                     _owner_history = prune_old(_owner_history)
                     save_history(_owner_history, _owner_history_path)
-                    print(f"  OK signals_history_{_owner}.json updated")
+                    print(f"  OK signals_history_{_owner}.json updated ({_owner_data_date})")
+                else:
+                    print(f"  [{_owner}] {_owner_data_date} 세션 이미 기록됨 → 스킵")
 
                 # owner 전용 티커(primary에 없는 것)만 상세 페이지 생성
                 # primary portfolio는 이미 위에서 상세 생성됨 — 중복 방지
@@ -871,16 +874,22 @@ def run_pipeline(project_dir: str, skip_ocr: bool = False, skip_fetch: bool = Fa
             except Exception as e:
                 print(f"  WARN portfolio risk telegram failed: {e} (pipeline continues)")
 
-        # Step 6: History update (비거래일 스킵)
-        if is_trading_day:
-            print("[Step 6] Updating history...")
-            history = save_today(history, today, signals, market_data, meta.get("ticker_source", "portfolio.md"))
-            backfill_prices(history, today, include_today=auto)
+        # Step 6: History update — 실제 거래 세션(data_date) 키로 기록.
+        # (과거엔 is_trading_day = [yfinance 마지막 봉 == 실행일 UTC] 게이트였는데,
+        #  스케줄 잡이 UTC 00~05시(=미국 세션 기준 다음 UTC 날짜)에 돌면 실행일이
+        #  세션보다 하루 앞서 항상 False가 되어 signals_history가 멈췄음.
+        #  이제 세션 날짜(meta.date)로 키를 잡고, 아직 기록되지 않은 새 세션일 때만
+        #  추가한다 — 주말/휴일 재실행은 같은 data_date라 자연히 중복 스킵.)
+        data_date = meta.get("date", today)
+        if data_date not in history:
+            print(f"[Step 6] Updating history for {data_date}...")
+            history = save_today(history, data_date, signals, market_data, meta.get("ticker_source", "portfolio.md"))
+            backfill_prices(history, data_date, include_today=auto)
             history = prune_old(history)
             save_history(history, history_path)
-            print("  OK signals_history.json updated")
+            print(f"  OK signals_history.json updated ({data_date})")
         else:
-            print("[Step 6] 비거래일 → 히스토리 업데이트 스킵")
+            print(f"[Step 6] {data_date} 세션 이미 기록됨 → 스킵")
 
         # Step 7: Smoke test
         print("[Step 7] Running smoke test...")
