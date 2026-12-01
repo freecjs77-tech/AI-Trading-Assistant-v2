@@ -226,6 +226,8 @@ def main():
             existing_ok = (
                 all(k in snap for k in ("ytd_pct", "spy_ytd_pct", "alpha_pp"))
                 and snap.get("ytd_pct") is not None
+                # 달러 YTD 신규 필드 — 기존 스냅샷에 없으면 재처리해 채운다
+                and snap.get("spy_ytd_pct_usd") is not None
             )
             if existing_ok:
                 skipped_existing += 1
@@ -245,11 +247,15 @@ def main():
 
             spy_now_krw = spy_d_usd * usd_krw_d
             spy_ytd_pct = round((spy_now_krw / spy_v0_krw - 1) * 100, 2) if spy_v0_krw > 0 else None
+            # 달러 기준 S&P 500 YTD (환율 효과 제외)
+            spy_v0_usd = baseline["spy_close_usd"]
+            spy_ytd_pct_usd = round((spy_d_usd / spy_v0_usd - 1) * 100, 2) if spy_v0_usd > 0 else None
             ytd_pct = round((total_krw_d / current_v0 - 1) * 100, 2) if current_v0 > 0 else None
             alpha_pp = round(ytd_pct - spy_ytd_pct, 2) if ytd_pct is not None and spy_ytd_pct is not None else None
 
             snap["ytd_pct"] = ytd_pct
             snap["spy_ytd_pct"] = spy_ytd_pct
+            snap["spy_ytd_pct_usd"] = spy_ytd_pct_usd
             snap["alpha_pp"] = alpha_pp
             # v0_krw 와 spy_v0_krw 도 채워서 합산 뷰가 작동하도록
             if snap.get("v0_krw") is None:

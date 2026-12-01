@@ -209,6 +209,7 @@ def save_portfolio_snapshot(
     weights_by_ticker: dict,
     ytd_pct: float | None = None,
     spy_ytd_pct: float | None = None,
+    spy_ytd_pct_usd: float | None = None,
     alpha_pp: float | None = None,
     v0_krw: float | None = None,
     spy_v0_krw: float | None = None,
@@ -246,6 +247,8 @@ def save_portfolio_snapshot(
         snap["ytd_pct"] = round(ytd_pct, 2)
     if spy_ytd_pct is not None:
         snap["spy_ytd_pct"] = round(spy_ytd_pct, 2)
+    if spy_ytd_pct_usd is not None:
+        snap["spy_ytd_pct_usd"] = round(spy_ytd_pct_usd, 2)
     if alpha_pp is not None:
         snap["alpha_pp"] = round(alpha_pp, 2)
     if v0_krw is not None:

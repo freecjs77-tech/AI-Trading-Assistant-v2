@@ -204,13 +204,20 @@ def compute_returns(
     else:
         ytd_pct = None
 
-    spy_v0_krw = float(baseline["spy_close_usd"]) * float(baseline["usd_krw"])
+    spy_v0_usd = float(baseline["spy_close_usd"])
+    spy_v0_krw = spy_v0_usd * float(baseline["usd_krw"])
     spy_now_krw = float(today_spy_usd) * float(today_usd_krw)
     spy_ytd_pct: float | None
     if spy_v0_krw > 0:
         spy_ytd_pct = (spy_now_krw / spy_v0_krw - 1.0) * 100.0
     else:
         spy_ytd_pct = None
+    # 달러 기준 S&P 500 YTD (환율 효과 제외) — 원화 버전과 나란히 표시용
+    spy_ytd_pct_usd: float | None
+    if spy_v0_usd > 0:
+        spy_ytd_pct_usd = (float(today_spy_usd) / spy_v0_usd - 1.0) * 100.0
+    else:
+        spy_ytd_pct_usd = None
 
     alpha_pp: float | None
     if ytd_pct is not None and spy_ytd_pct is not None:
@@ -229,6 +236,7 @@ def compute_returns(
         "spy_v0_krw": spy_v0_krw,
         "spy_now_krw": spy_now_krw,
         "spy_ytd_pct": spy_ytd_pct,
+        "spy_ytd_pct_usd": spy_ytd_pct_usd,
         "alpha_pp": alpha_pp,
         "excluded_tickers": excluded,
         "dit_ytd_pct": decomp["dit_ytd_pct"],

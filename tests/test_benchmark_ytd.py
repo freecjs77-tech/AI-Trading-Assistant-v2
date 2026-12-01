@@ -671,3 +671,30 @@ def test_save_portfolio_snapshot_backward_compatible(tmp_path):
     )
     snap = daily["2026-04-27"]
     assert "ytd_pct" not in snap
+
+
+# ── S&P 500 달러(USD) YTD — 원화와 별도 계산 ──────────────
+def test_spy_ytd_usd_excludes_fx_effect():
+    """spy_ytd_pct는 환율 포함(원화), spy_ytd_pct_usd는 환율 제외(달러)."""
+    baseline = {
+        "spy_close_usd": 500.0, "usd_krw": 1300.0,
+        "unmappable": [], "anchor_date": "2026-01-02",
+        "ticker_v0_krw": {}, "holdings": {},
+    }
+    # today: SPY $575 (+15% in USD), FX 1430 (원화 추가 상승)
+    res = benchmark_ytd.compute_returns([], {}, 1430.0, 575.0, baseline)
+    assert round(res["spy_ytd_pct_usd"], 2) == 15.0            # 575/500 - 1
+    # 원화 = (575*1430)/(500*1300) - 1 = 26.5%  (환율 상승분 포함 → USD와 다름)
+    assert round(res["spy_ytd_pct"], 2) == 26.5
+    assert res["spy_ytd_pct"] != res["spy_ytd_pct_usd"]
+
+
+def test_spy_ytd_usd_equals_krw_when_fx_flat():
+    """환율이 앵커와 동일하면 달러·원화 YTD가 같아야 한다."""
+    baseline = {
+        "spy_close_usd": 500.0, "usd_krw": 1300.0,
+        "unmappable": [], "anchor_date": "2026-01-02",
+        "ticker_v0_krw": {}, "holdings": {},
+    }
+    res = benchmark_ytd.compute_returns([], {}, 1300.0, 550.0, baseline)
+    assert round(res["spy_ytd_pct_usd"], 2) == round(res["spy_ytd_pct"], 2) == 10.0

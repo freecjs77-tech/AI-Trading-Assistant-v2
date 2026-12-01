@@ -139,7 +139,7 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
         <div class="min-w-0 flex-1">
           <span class="block text-[10px] font-label text-on-surface-variant uppercase tracking-widest mb-2">S&amp;P 500 YTD (₩)</span>
           <div class="text-2xl font-headline font-bold {{ 'text-secondary' if latest.spy_ytd_pct >= 0 else 'text-tertiary' }}" id="sumSpy">{{ '+' if latest.spy_ytd_pct >= 0 else '' }}{{ '%.2f'|format(latest.spy_ytd_pct) }}%</div>
-          <div class="text-xs mt-2 text-outline">SPY × USD/KRW</div>
+          <div class="text-xs mt-2 text-outline">달러 기준 <span id="sumSpyUsd" class="font-bold text-on-surface-variant">{% if latest.spy_ytd_pct_usd is not none %}{{ '+' if latest.spy_ytd_pct_usd >= 0 else '' }}{{ '%.2f'|format(latest.spy_ytd_pct_usd) }}%{% else %}N/A{% endif %}</span> <span class="opacity-60">($)</span></div>
         </div>
       </div>
       <div class="rounded-xl bg-surface-container p-5 border border-outline-variant/10 border-l-4 {{ 'border-l-secondary' if latest.alpha_pp >= 0 else 'border-l-tertiary' }} flex items-center gap-4">
@@ -360,6 +360,8 @@ function _applyOwner(owner){
   const _alphaVal = ex ? ((_ytdVal != null && _spyVal != null) ? +(_ytdVal - _spyVal).toFixed(2) : null) : l.alpha_pp;
   if (ytdEl) ytdEl.textContent = fmt(_ytdVal) + (_ytdVal == null ? '' : '%');
   if (spyEl) spyEl.textContent = fmt(_spyVal) + (_spyVal == null ? '' : '%');
+  const spyUsdEl = document.getElementById('sumSpyUsd');
+  if (spyUsdEl) spyUsdEl.textContent = fmt(l.spy_ytd_pct_usd) + (l.spy_ytd_pct_usd == null ? '' : '%');
   if (alphaEl) alphaEl.textContent = fmt(_alphaVal) + (_alphaVal == null ? '' : 'pp');
   // YTD comparison chart
   if (typeof _updateYtdChart === 'function') _updateYtdChart(p.trend);
@@ -424,6 +426,7 @@ let ytdChart = null;
 {% if latest.ytd_pct is not none and latest.spy_ytd_pct is not none %}
 const ytdPortData = trend.map(d => d.ytd_pct);
 const ytdSpyData  = trend.map(d => d.spy_ytd_pct);
+const ytdSpyUsdData = trend.map(d => d.spy_ytd_pct_usd);
 const ytdDitData  = trend.map(d => d.dit_ytd_pct);
 const ytdRestData = trend.map(d => d.rest_ytd_pct);
 const _ytdYTickFn = function(v){ return (v>=0?'+':'') + v.toFixed(1) + '%'; };
@@ -432,7 +435,8 @@ ytdChart = new Chart(document.getElementById('ytdCompareChart'), { type:'line', 
   { label:'Portfolio (₩)', data:ytdPortData, borderColor:'#00E5BC', backgroundColor:'rgba(0,229,188,0.08)', fill:true, tension:0.3, pointRadius:2, borderWidth:2 },
   { label:'디아이티 (110990)', data:ytdDitData, borderColor:'#ff716c', backgroundColor:'rgba(255,113,102,0.04)', fill:false, tension:0.3, pointRadius:2, borderWidth:2 },
   { label:'나머지', data:ytdRestData, borderColor:'#a78bfa', backgroundColor:'rgba(167,139,250,0.04)', fill:false, tension:0.3, pointRadius:2, borderWidth:2 },
-  { label:'S&P 500 (₩)', data:ytdSpyData, borderColor:'#a3aac4', backgroundColor:'rgba(163,170,196,0.05)', borderDash:[6,4], fill:false, tension:0.3, pointRadius:2, borderWidth:2 }
+  { label:'S&P 500 (₩)', data:ytdSpyData, borderColor:'#a3aac4', backgroundColor:'rgba(163,170,196,0.05)', borderDash:[6,4], fill:false, tension:0.3, pointRadius:2, borderWidth:2 },
+  { label:'S&P 500 ($)', data:ytdSpyUsdData, borderColor:'#fbbf24', backgroundColor:'rgba(251,191,36,0.05)', borderDash:[2,3], fill:false, tension:0.3, pointRadius:2, borderWidth:2 }
 ]}, options:{ responsive:true, plugins:{ legend:{ position:'top' }, tooltip:{ callbacks:{ label:_ytdTooltipFn }}}, scales:{ y:{ ...dso, ticks:{ ...dso.ticks, callback:_ytdYTickFn }, title:{ display:true, text:'%', color:'#a3aac4' }}}}});
 _wireRangeToggle('ytdRangeToggle', ytdChart, { min: 0, max: 80 });
 {% endif %}
@@ -441,15 +445,17 @@ function _updateYtdChart(trendArr){
   if(!trendArr || trendArr.length === 0) return;
   const portSeries = trendArr.map(d => d.ytd_pct);
   const spySeries  = trendArr.map(d => d.spy_ytd_pct);
+  const spyUsdSeries = trendArr.map(d => d.spy_ytd_pct_usd);
   const ditSeries  = trendArr.map(d => d.dit_ytd_pct);
   const restSeries = trendArr.map(d => d.rest_ytd_pct);
   if(portSeries.every(v => v == null) || spySeries.every(v => v == null)) return;
   ytdChart.data.labels = trendArr.map(d => d.date.slice(5));
-  // datasets 배열 순서: Portfolio(0) → 디아이티(1) → 나머지(2) → S&P(3)
+  // datasets 순서: Portfolio(0) → 디아이티(1) → 나머지(2) → S&P ₩(3) → S&P $(4)
   ytdChart.data.datasets[0].data = portSeries;
   ytdChart.data.datasets[1].data = ditSeries;
   ytdChart.data.datasets[2].data = restSeries;
   ytdChart.data.datasets[3].data = spySeries;
+  ytdChart.data.datasets[4].data = spyUsdSeries;
   // 디아이티 제외 시: 전체 포트 + 디아이티 라인 숨김 → '나머지' vs S&P 만 비교
   ytdChart.data.datasets[0].hidden = _exDit;
   ytdChart.data.datasets[1].hidden = _exDit;

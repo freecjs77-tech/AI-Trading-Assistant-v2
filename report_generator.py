@@ -767,6 +767,7 @@ def _series_from_daily(daily: dict) -> list:
             "div_yield": snap.get("div_yield", 0),
             "ytd_pct": snap.get("ytd_pct"),
             "spy_ytd_pct": snap.get("spy_ytd_pct"),
+            "spy_ytd_pct_usd": snap.get("spy_ytd_pct_usd"),
             "alpha_pp": snap.get("alpha_pp"),
             "dit_ytd_pct": snap.get("dit_ytd_pct"),
             "rest_ytd_pct": snap.get("rest_ytd_pct"),
@@ -845,6 +846,7 @@ def _build_owner_payload(daily: dict) -> dict:
         "div_yield": latest_snap.get("div_yield", 0),
         "ytd_pct": latest_snap.get("ytd_pct"),
         "spy_ytd_pct": latest_snap.get("spy_ytd_pct"),
+        "spy_ytd_pct_usd": latest_snap.get("spy_ytd_pct_usd"),
         "alpha_pp": latest_snap.get("alpha_pp"),
         "dit_ytd_pct": latest_snap.get("dit_ytd_pct"),
         "rest_ytd_pct": latest_snap.get("rest_ytd_pct"),
@@ -902,6 +904,7 @@ def _build_combined_payload(me_daily: dict, others_daily: dict) -> dict:
         rest_now_sum = 0.0
         dit_complete = True
         spy_ytd_pct = None
+        spy_ytd_pct_usd = None
         # 티커별 krw 누적
         ticker_krw = {}
         for d in all_daily:
@@ -924,6 +927,8 @@ def _build_combined_payload(me_daily: dict, others_daily: dict) -> dict:
                 v0_sum += v0
             if spy_ytd_pct is None and snap.get("spy_ytd_pct") is not None:
                 spy_ytd_pct = snap.get("spy_ytd_pct")  # 모든 owner 동일하므로 첫 값 사용
+            if spy_ytd_pct_usd is None and snap.get("spy_ytd_pct_usd") is not None:
+                spy_ytd_pct_usd = snap.get("spy_ytd_pct_usd")  # 시장 공통 (달러 기준)
             # DIT/rest 합산: 모든 owner의 4 KRW 필드가 다 있어야 의미 있음
             dit_v0 = snap.get("dit_v0_krw")
             dit_now = snap.get("dit_now_krw")
@@ -973,6 +978,7 @@ def _build_combined_payload(me_daily: dict, others_daily: dict) -> dict:
             "v0_krw": v0_sum if v0_complete else None,
             "ytd_pct": ytd_pct_combined,
             "spy_ytd_pct": spy_ytd_pct,
+            "spy_ytd_pct_usd": spy_ytd_pct_usd,
             "alpha_pp": alpha_pp_combined,
             "dit_ytd_pct": dit_ytd_combined,
             "rest_ytd_pct": rest_ytd_combined,
@@ -1044,6 +1050,7 @@ def generate_trend_page(
             "usd_krw": snap.get("usd_krw", 0),
             "ytd_pct": snap.get("ytd_pct"),
             "spy_ytd_pct": snap.get("spy_ytd_pct"),
+            "spy_ytd_pct_usd": snap.get("spy_ytd_pct_usd"),
             "alpha_pp": snap.get("alpha_pp"),
             "dit_ytd_pct": snap.get("dit_ytd_pct"),
             "rest_ytd_pct": snap.get("rest_ytd_pct"),
@@ -1066,6 +1073,7 @@ def generate_trend_page(
         "div_yield": latest_snap.get("div_yield", 0),
         "ytd_pct": latest_snap.get("ytd_pct"),
         "spy_ytd_pct": latest_snap.get("spy_ytd_pct"),
+        "spy_ytd_pct_usd": latest_snap.get("spy_ytd_pct_usd"),
         "alpha_pp": latest_snap.get("alpha_pp"),
         "dit_ytd_pct": latest_snap.get("dit_ytd_pct"),
         "rest_ytd_pct": latest_snap.get("rest_ytd_pct"),

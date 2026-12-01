@@ -638,6 +638,7 @@ def run_pipeline(project_dir: str, skip_ocr: bool = False, skip_fetch: bool = Fa
                     weights_by_ticker=w_tick,
                     ytd_pct=_bm.get("ytd_pct"),
                     spy_ytd_pct=_bm.get("spy_ytd_pct"),
+                    spy_ytd_pct_usd=_bm.get("spy_ytd_pct_usd"),
                     alpha_pp=_bm.get("alpha_pp"),
                     v0_krw=_bm.get("v0_krw"),
                     spy_v0_krw=_bm.get("spy_v0_krw"),
