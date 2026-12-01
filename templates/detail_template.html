@@ -228,7 +228,7 @@
   <div class="range-section">
     <div class="range-labels">
       <span>52&#51452; &#51200;&#51216; {% if is_kospi %}₩{{ low_52w|comma }}{% else %}${{ low_52w|f2 }}{% endif %}</span>
-      <span class="current">&#54788;&#51116; &#50948;&#52824; {{ range_pct|f0 }}%</span>
+      <span class="current">{% if drawdown_52w is not none and drawdown_52w < -0.05 %}52주 고점 대비 {{ (drawdown_52w * -1)|f1 }}% 하락{% elif drawdown_52w is not none %}52주 신고가 근접{% else %}N/A{% endif %}</span>
       <span>52&#51452; &#44256;&#51216; {% if is_kospi %}₩{{ high_52w|comma }}{% else %}${{ high_52w|f2 }}{% endif %}</span>
     </div>
     <div class="range-bar">
