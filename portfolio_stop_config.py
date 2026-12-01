@@ -65,6 +65,14 @@ MODE_OVERRIDES = {
     "CRCL":   "HIGH_VOL",   # 신규 IPO 변동성
 }
 
+# ── 적립식(DCA) 제외 종목 ───────────────────────────────────
+# 계속 모아가는 적립식 종목은 트레일링 스톱/리스크 추적에서 제외한다.
+# (하락이 곧 추가 매수 기회이므로 stop 시그널이 의미 없음)
+# 리스크 페이지·텔레그램 risk summary·positions 전부에서 빠진다.
+STOP_EXCLUDE_TICKERS = {
+    "VOO", "QQQ", "QLD", "SPY", "SCHD", "BIL", "JEPI", "O",
+}
+
 # ── Stop 계산 파라미터 ──────────────────────────────────────
 # pct: 단순 percentage stop (CORE/DEFENSIVE)
 # atr: ATR 기반 + min/max% 양방향 clamp (MOMENTUM/HIGH_VOL)

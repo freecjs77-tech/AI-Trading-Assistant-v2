@@ -226,6 +226,40 @@ if __name__ == "__main__":
 
 # ─── generate_portfolio_stop_signals integration ────────────
 
+def test_dca_tickers_excluded_from_stop(monkeypatch, tmp_path):
+    """적립식(DCA) 종목은 stop/리스크 추적에서 제외된다 (positions/summary 모두)."""
+    import portfolio_stop_history as ph
+    import portfolio_stop_signal as pss
+    from portfolio_stop_config import STOP_EXCLUDE_TICKERS
+
+    # 요청된 적립식 종목이 설정에 등록돼 있는지
+    for t in ("VOO", "QQQ", "QLD", "SPY", "SCHD", "BIL", "JEPI", "O"):
+        assert t in STOP_EXCLUDE_TICKERS
+
+    monkeypatch.setattr(ph, "bootstrap_first_run", lambda *a, **kw: {})
+
+    market_data = {"data": {
+        "NVDA": {"price": 920.0, "atr14": 15.0, "prev_close": 915.0},   # 포함
+        "VOO":  {"price": 600.0, "atr14": 5.0,  "prev_close": 598.0},   # 제외(DCA)
+        "O":    {"price": 60.0,  "atr14": 1.0,  "prev_close": 60.0},    # 제외(DCA)
+    }}
+    portfolio = [
+        {"ticker": "NVDA", "shares": 50.0},
+        {"ticker": "VOO",  "shares": 100.0},
+        {"ticker": "O",    "shares": 300.0},
+    ]
+    out = pss.generate_portfolio_stop_signals(
+        project_dir=str(tmp_path), owner="me",
+        market_data=market_data, portfolio=portfolio,
+        today="2026-05-07", history_path=str(tmp_path / "stops.json"),
+    )
+    tickers = {p["ticker"] for p in out["positions"]}
+    assert "NVDA" in tickers
+    assert "VOO" not in tickers and "O" not in tickers
+    # summary 카운트도 제외 종목을 포함하지 않음 (NVDA 1건만)
+    assert sum(out["summary"].values()) == 1
+
+
 def test_generate_signals_first_run_uses_today_fallback(monkeypatch, tmp_path):
     """첫 실행: bootstrap_first_run mock해 today_close fallback 동작 확인."""
     import portfolio_stop_history as ph

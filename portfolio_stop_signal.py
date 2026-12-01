@@ -183,6 +183,12 @@ def generate_portfolio_stop_signals(
 
     data = market_data.get("data", {})
 
+    # 적립식(DCA) 종목은 stop/리스크 추적에서 제외 (계속 모아가는 종목).
+    # portfolio에서 미리 걸러내면 seed/bootstrap/lifecycle/positions/리포트/텔레그램
+    # 전부에서 빠지고, 이미 추적 중이던 종목은 lifecycle이 조용히 archive 처리한다.
+    from portfolio_stop_config import STOP_EXCLUDE_TICKERS
+    portfolio = [p for p in portfolio if p.get("ticker") not in STOP_EXCLUDE_TICKERS]
+
     # 1. mode 결정 + new_position_seed 구성
     from portfolio_data import get_ticker_class, get_ticker_name
     portfolio_tickers = set()
