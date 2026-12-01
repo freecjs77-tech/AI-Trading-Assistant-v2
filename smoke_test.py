@@ -50,8 +50,8 @@ def check_main_report(reports_dir: str, today: str) -> list:
     if size < 10000:
         errors.append(f"[WARN] 메인 리포트 크기 의심: {size:,} bytes (< 10KB)")
 
-    # 시그널 배지 존재 확인
-    badges = re.findall(r'class="badge badge-\w+"[^>]*>([^<]+)', html)
+    # 시그널 배지 존재 확인 (현재 'sig sig-' + 구 'badge badge-' 모두 매칭)
+    badges = re.findall(r'class="(?:sig sig-|badge badge-)[\w-]+"[^>]*>([^<]+)', html)
     if len(badges) < 5:
         errors.append(f"[WARN] 시그널 배지 {len(badges)}개 (최소 5개 예상)")
 
