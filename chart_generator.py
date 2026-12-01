@@ -36,7 +36,7 @@ def _calc_macd(close: pd.Series):
     return macd_line, signal_line, histogram
 
 
-def generate_chart(symbol: str, output_path: str, days: int = 120, theme: str = "dark") -> bool:
+def generate_chart(symbol: str, output_path: str, days: int = 252, theme: str = "dark") -> bool:
     """
     종목 차트를 PNG로 생성.
     theme: "dark" 또는 "light"
@@ -50,12 +50,14 @@ def generate_chart(symbol: str, output_path: str, days: int = 120, theme: str = 
         else:
             yf_symbol = symbol.replace("_KS", ".KS").replace("_KQ", ".KQ")
         ticker = yf.Ticker(yf_symbol)
-        df = ticker.history(period="1y", interval="1d", auto_adjust=True)
+        # 표시 구간이 52주(≈252거래일)이므로 2년치를 받아 지표(MA50·RSI·MACD)
+        # 워밍업이 표시 구간 이전에서 완료되게 한다.
+        df = ticker.history(period="2y", interval="1d", auto_adjust=True)
 
         if df is None or df.empty or len(df) < 50:
             return False
 
-        # === 지표는 1년 풀 히스토리에서 계산 후 tail ===
+        # === 지표는 풀 히스토리에서 계산 후 tail ===
         # (tail 후 계산하면 워밍업이 창 안에서 시작돼 값이 왜곡됨.
         #  특히 Wilder/EMA 계열 RSI·MACD는 표시 구간 앞 데이터까지 누적돼야 정확)
         close_full = df["Close"]
