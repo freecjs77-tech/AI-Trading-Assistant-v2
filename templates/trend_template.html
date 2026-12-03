@@ -95,6 +95,7 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
           <span class="block text-[10px] font-label text-on-surface-variant uppercase tracking-widest mb-2">Total Assets</span>
           <div class="text-2xl font-headline font-bold text-secondary" id="sumTotal">&#8361;{{ latest.total_eok }}억</div>
           <div class="text-xs mt-2 {{ 'text-secondary' if latest.pnl_krw >= 0 else 'text-tertiary' }}" id="sumPnl">&#8599; {{ '+' if latest.pnl_krw >= 0 else '' }}&#8361;{{ latest.pnl_eok }}억 ({{ '+' if latest.pnl_pct >= 0 else '' }}{{ latest.pnl_pct }}%)</div>
+          <div class="text-[11px] mt-1 text-on-surface-variant" id="sumDayChange">어제 대비 <span class="font-bold {{ 'text-secondary' if (latest.day_change_krw or 0) >= 0 else 'text-tertiary' }}" id="sumDayChangeVal">{{ latest.day_change_disp or '—' }}</span></div>
         </div>
       </div>
       <div class="rounded-xl bg-surface-container p-5 border border-outline-variant/10 border-l-4 border-l-primary flex items-center gap-4">
@@ -327,6 +328,15 @@ function _applyOwner(owner){
   pnlEl.innerHTML = '\u2197 ' + pnlSign + '\u20a9' + _pnlEok + '억 (' + pctSign + _pnlPct + '%)';
   pnlEl.classList.remove('text-secondary','text-tertiary');
   pnlEl.classList.add(_pnlKrw >= 0 ? 'text-secondary' : 'text-tertiary');
+  // 어제 대비 증감 (ex-dit 시 디아이티 제외 기준)
+  const _dcKrw = ex ? l.day_change_ex_dit_krw : l.day_change_krw;
+  const _dcDisp = ex ? l.day_change_ex_dit_disp : l.day_change_disp;
+  const dcEl = document.getElementById('sumDayChangeVal');
+  if (dcEl) {
+    dcEl.textContent = (_dcDisp == null ? '—' : _dcDisp);
+    dcEl.classList.remove('text-secondary','text-tertiary');
+    dcEl.classList.add((_dcKrw == null || _dcKrw >= 0) ? 'text-secondary' : 'text-tertiary');
+  }
   document.getElementById('sumCost').innerHTML = '\u20a9' + _cost + '억';
   document.getElementById('sumDivAnnual').innerHTML = '\u20a9' + l.div_annual_man + '만';
   document.getElementById('sumDivYield').innerHTML = 'Yield: ' + l.div_yield + '%';

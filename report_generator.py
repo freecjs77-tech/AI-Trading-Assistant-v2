@@ -799,6 +799,21 @@ def _user_category_rows(snap: dict, exclude_dit: bool = False) -> list[dict]:
     ]
 
 
+def _fmt_krw_delta(x) -> str | None:
+    """원화 증감액 → '+₩1,234만' / '-₩0.50억' 형식 (어제 대비 표시용)."""
+    if x is None:
+        return None
+    sign = "+" if x >= 0 else "-"
+    a = abs(x)
+    if a >= 1e8:
+        body = f"₩{a / 1e8:.2f}억"
+    elif a >= 1e4:
+        body = f"₩{a / 1e4:,.0f}만"
+    else:
+        body = f"₩{a:,.0f}"
+    return sign + body
+
+
 def _ticker_rows(snap: dict, exclude_dit: bool = False) -> list[dict]:
     """최신 스냅샷 weights_by_ticker → 상위 10 + 기타 rows (금액 포함).
 
@@ -834,12 +849,23 @@ def _build_owner_payload(daily: dict) -> dict:
     latest_total = latest_snap.get("total_value_krw", 0) or 0
     latest_cost = latest_snap.get("cost_basis_krw", 0) or 0
     latest_pnl = latest_snap.get("pnl_krw", 0) or 0
+    # 어제(직전 스냅샷) 대비 총자산 증감
+    prev_snap = daily.get(sorted_dates[-2], {}) if len(sorted_dates) >= 2 else {}
+    prev_total = prev_snap.get("total_value_krw")
+    day_change_krw = (latest_total - prev_total) if prev_total is not None else None
+    prev_rest = prev_snap.get("rest_now_krw")
+    cur_rest = latest_snap.get("rest_now_krw")
+    day_change_ex_dit_krw = (cur_rest - prev_rest) if (prev_rest is not None and cur_rest is not None) else None
     latest = {
         "total_eok": f"{latest_total / 1e8:.2f}",
         "cost_eok": f"{latest_cost / 1e8:.2f}",
         "pnl_krw": latest_pnl,
         "pnl_eok": f"{latest_pnl / 1e8:.2f}",
         "pnl_pct": latest_snap.get("pnl_pct", 0),
+        "day_change_krw": day_change_krw,
+        "day_change_disp": _fmt_krw_delta(day_change_krw),
+        "day_change_ex_dit_krw": day_change_ex_dit_krw,
+        "day_change_ex_dit_disp": _fmt_krw_delta(day_change_ex_dit_krw),
         "cash_eok": f"{(latest_snap.get('cash_value_krw', 0) or 0) / 1e8:.2f}",
         "cash_pct": latest_snap.get("cash_pct", 0),
         "div_annual_man": f"{(latest_snap.get('div_annual_krw', 0) or 0) / 1e4:,.0f}",
@@ -1061,12 +1087,22 @@ def generate_trend_page(
     latest_total = latest_snap.get("total_value_krw", 0)
     latest_cost = latest_snap.get("cost_basis_krw", 0)
     latest_pnl = latest_snap.get("pnl_krw", 0)
+    _prev_snap = portfolio_daily.get(sorted_dates[-2], {}) if len(sorted_dates) >= 2 else {}
+    _prev_total = _prev_snap.get("total_value_krw")
+    _day_change_krw = (latest_total - _prev_total) if _prev_total is not None else None
+    _prev_rest = _prev_snap.get("rest_now_krw")
+    _cur_rest = latest_snap.get("rest_now_krw")
+    _day_change_ex_dit_krw = (_cur_rest - _prev_rest) if (_prev_rest is not None and _cur_rest is not None) else None
     latest = {
         "total_eok": f"{latest_total / 1e8:.2f}",
         "cost_eok": f"{latest_cost / 1e8:.2f}",
         "pnl_krw": latest_pnl,
         "pnl_eok": f"{latest_pnl / 1e8:.2f}",
         "pnl_pct": latest_snap.get("pnl_pct", 0),
+        "day_change_krw": _day_change_krw,
+        "day_change_disp": _fmt_krw_delta(_day_change_krw),
+        "day_change_ex_dit_krw": _day_change_ex_dit_krw,
+        "day_change_ex_dit_disp": _fmt_krw_delta(_day_change_ex_dit_krw),
         "cash_eok": f"{latest_snap.get('cash_value_krw', 0) / 1e8:.2f}",
         "cash_pct": latest_snap.get("cash_pct", 0),
         "div_annual_man": f"{latest_snap.get('div_annual_krw', 0) / 1e4:,.0f}",
