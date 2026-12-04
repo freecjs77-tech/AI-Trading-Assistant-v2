@@ -777,6 +777,56 @@ def generate_scanner_pages(
     return [out_path]
 
 
+# 자산 모니터 구간 tone → 리디자인 존 클래스/라벨 매핑 (asset_monitor_config.BANDS tone 기준)
+_ASSET_TONE_ZONE = {
+    "green":   ("z-cheap",   "저평가권"),
+    "teal":    ("z-low",     "저점권"),
+    "neutral": ("z-neutral", "중립"),
+    "amber":   ("z-high",    "고점권"),
+    "red":     ("z-hot",     "과열·고점권"),
+}
+_ASSET_ZONE_ORDER = ["z-cheap", "z-low", "z-neutral", "z-high", "z-hot"]
+
+
+def _asset_overview(assets: list) -> tuple[list, list]:
+    """build_asset_monitor() 실데이터 → '한눈에 보기' 오버뷰 행 + 존별 칩 카운트.
+
+    - 축 위치(axis_pos): 저점(분할매수 참고)=왼쪽 기준. 가격 자산은 1년 가격 위치,
+      국채는 고금리=저평가라 (100 − 금리 위치)로 뒤집어 같은 방향으로 맞춘다.
+    - status != OK 또는 band/1년 위치 결측 자산은 오버뷰에서 제외(산정 불가).
+    - 순수 표현 가공일 뿐 산정 로직/점수는 건드리지 않는다.
+    """
+    rows: list = []
+    counts: dict = {}
+    for a in assets:
+        band = a.get("band")
+        ranges = a.get("ranges") or []
+        if a.get("status") != "OK" or not band or not ranges:
+            continue
+        pos1 = ranges[0].get("pos")
+        if pos1 is None:
+            continue
+        is_yield = bool(a.get("is_yield"))
+        axis_pos = round(100.0 - pos1, 1) if is_yield else round(pos1, 1)
+        zone, _ = _ASSET_TONE_ZONE.get(band.get("tone"), ("z-neutral", band.get("label")))
+        pos_disp = (f"100 − {pos1} = {axis_pos}") if is_yield else (f"{pos1}%")
+        rows.append({
+            "name": a.get("name"),
+            "axis_pos": axis_pos,
+            "pos_disp": pos_disp,
+            "zone": zone,
+            "band_label": band.get("label"),
+        })
+        counts[zone] = counts.get(zone, 0) + 1
+    rows.sort(key=lambda r: r["axis_pos"])
+    chips: list = []
+    for z in _ASSET_ZONE_ORDER:
+        if counts.get(z):
+            lbl = next((r["band_label"] for r in rows if r["zone"] == z), z)
+            chips.append({"zone": z, "label": lbl, "count": counts[z]})
+    return rows, chips
+
+
 def generate_asset_monitor_page(assets: list, output_dir: str,
                                 date_str: str | None = None,
                                 template_dir: str | None = None) -> str:
@@ -787,9 +837,12 @@ def generate_asset_monitor_page(assets: list, output_dir: str,
         template_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
     env = Environment(loader=FileSystemLoader(template_dir), autoescape=False)
     template = env.get_template("asset_monitor.html")
+    overview_rows, zone_chips = _asset_overview(assets)
     context = {
         **_sidebar_nav_ctx(date_str, active_nav="asset_monitor"),
         "assets": assets,
+        "overview_rows": overview_rows,
+        "zone_chips": zone_chips,
     }
     html = template.render(**context)
     os.makedirs(output_dir, exist_ok=True)

@@ -45,9 +45,10 @@ def test_renders_all_cards_and_labels():
     assert "S&P 500" in html and "미국 10년 국채" in html
     assert "과열·고점권" in html and "저평가권" in html
     assert "고점 매수 주의" in html          # SPX near_high
-    assert "gauge-yield" in html             # 국채 반전 게이지
-    assert "gauge-price" in html
-    assert "금리 위치" in html                # 국채 라벨
+    # 리디자인: 구간은 존 색(z-*)으로, 국채 반전은 축 라벨/금리 위치 표기로 표현
+    assert "z-hot" in html and "z-cheap" in html   # 과열(red)·저평가(green) 존
+    assert "고금리 (저평가)" in html                # 국채 축 반전 라벨
+    assert "금리 100.0%" in html                    # 국채 금리 위치 표기
 
 
 def test_missing_status_shows_unavailable():
