@@ -40,11 +40,12 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
 </head>
 <body class="bg-surface text-on-surface font-body">
 
-<!-- Sidebar -->
-<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 md:flex hidden" id="sidebar">
+<!-- Sidebar (공유 파셜) -->
+<!-- ── Sidebar Partial ── shared by report_template and related pages ── -->
+<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 transition-all duration-300 ease-in-out md:flex hidden" id="sidebar">
   <div class="flex items-center gap-3 mb-10">
     <div class="w-10 h-10 bg-[#00d2fd] rounded flex items-center justify-center">
-      <span class="material-symbols-outlined text-[#004352]" style="font-variation-settings:'FILL' 1;">dashboard_customize</span>
+      <span class="material-symbols-outlined text-[#004352]" style="font-variation-settings: 'FILL' 1;">dashboard_customize</span>
     </div>
     <div>
       <h2 class="text-lg font-black text-[#6dddff] leading-none">Signal Report</h2>
@@ -52,29 +53,60 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
     </div>
   </div>
   <div class="space-y-2 flex-grow">
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="report_2026-12-03.html">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="report_2026-12-03.html">
       <span class="material-symbols-outlined">dashboard</span><span>My Portfolio</span>
     </a>
     
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="report_wife_2026-12-03.html">
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="report_wife_2026-12-03.html">
       <span class="material-symbols-outlined">favorite</span><span>Wife Portfolio</span>
     </a>
     
-    <a class="flex items-center gap-3 px-4 py-3 text-[#6dddff] bg-[#141f38] rounded-md shadow-[0_0_15px_rgba(109,221,255,0.1)]" href="scanner_2026-12-03.html">
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-[#6dddff] bg-[#141f38] shadow-[0_0_15px_rgba(109,221,255,0.1)]" href="scanner_2026-12-03.html">
       <span class="material-symbols-outlined">analytics</span><span>Scanner</span>
     </a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_2026-12-03.html"><span class="material-symbols-outlined">shield</span><span>My Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_wife_2026-12-03.html"><span class="material-symbols-outlined">shield</span><span>Wife Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="trend_2026-12-03.html">
+    
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="portfolio_stops_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>My Risk</span>
+    </a>
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="portfolio_stops_wife_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>Wife Risk</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="trend_2026-12-03.html">
       <span class="material-symbols-outlined">trending_up</span><span>Trend</span>
     </a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="asset_monitor_2026-12-03.html">
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="asset_monitor_2026-12-03.html">
       <span class="material-symbols-outlined">candlestick_chart</span><span>Asset monitor</span>
     </a>
   </div>
   <div class="pt-6 mt-6 border-t border-white/10 space-y-2">
-    <button onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left" id="themeToggle"><span class="material-symbols-outlined">light_mode</span><span>Light Mode</span></button>
-    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">2026년 12월 3일 (목요일)</div>
+    <a href="https://github.com/freecjs77-tech/AI-Trading-Assistant-v2/actions/workflows/daily-report.yml" target="_blank" class="flex items-center gap-3 px-4 py-3 w-full text-left bg-[#6dddff]/10 text-[#6dddff] hover:bg-[#6dddff]/20 rounded-md transition-all font-bold text-sm">
+      <span class="material-symbols-outlined">rocket_launch</span><span>Run Workflow</span>
+    </a>
+    <button id="themeToggle" onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left">
+      <span class="material-symbols-outlined">light_mode</span><span>Light Mode</span>
+    </button>
+    
+    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">
+      2026년 12월 3일 (목요일)<br>
+      
+    </div>
   </div>
 </nav>
 <div class="fixed inset-0 bg-black/50 z-40 hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -88,7 +120,7 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
       <span class="text-xs text-outline font-label hidden sm:block">S&P 100: 50 / ETF: 10 / KOSPI: 10</span>
     </div>
     <div class="flex items-center gap-4">
-      <div class="text-xs text-outline font-label">2026-12-04 14:46:34</div>
+      <div class="text-xs text-outline font-label">2026-12-04 14:52:16</div>
       <button id="themeToggleHeader" onclick="toggleTheme()" class="p-2 text-on-surface/60 hover:text-primary transition-colors" title="Toggle Theme"><span class="material-symbols-outlined">light_mode</span></button>
     </div>
   </header>
@@ -572,7 +604,7 @@ html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 2
     
     
 
-    <p class="text-[10px] text-outline mt-8 pt-4 border-t border-outline-variant/10">Generated by Trading Assistant v5.0 | 2026-12-03 | Data: yfinance (2026-12-04 14:46:34)</p>
+    <p class="text-[10px] text-outline mt-8 pt-4 border-t border-outline-variant/10">Generated by Trading Assistant v5.0 | 2026-12-03 | Data: yfinance (2026-12-04 14:52:16)</p>
   </div>
 </main>
 

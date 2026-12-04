@@ -40,23 +40,73 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
 </head>
 <body class="bg-surface text-on-surface font-body">
 
-<!-- Sidebar -->
-<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 md:flex hidden" id="sidebar">
+<!-- Sidebar (공유 파셜) -->
+<!-- ── Sidebar Partial ── shared by report_template and related pages ── -->
+<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 transition-all duration-300 ease-in-out md:flex hidden" id="sidebar">
   <div class="flex items-center gap-3 mb-10">
-    <div class="w-10 h-10 bg-[#00d2fd] rounded flex items-center justify-center"><span class="material-symbols-outlined text-[#004352]" style="font-variation-settings:'FILL' 1;">dashboard_customize</span></div>
-    <div><h2 class="text-lg font-black text-[#6dddff] leading-none">Signal Report</h2><p class="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Precision Curator</p></div>
+    <div class="w-10 h-10 bg-[#00d2fd] rounded flex items-center justify-center">
+      <span class="material-symbols-outlined text-[#004352]" style="font-variation-settings: 'FILL' 1;">dashboard_customize</span>
+    </div>
+    <div>
+      <h2 class="text-lg font-black text-[#6dddff] leading-none">Signal Report</h2>
+      <p class="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Precision Curator</p>
+    </div>
   </div>
   <div class="space-y-2 flex-grow">
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="report_2026-12-03.html"><span class="material-symbols-outlined">dashboard</span><span>My Portfolio</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="scanner_2026-12-03.html"><span class="material-symbols-outlined">analytics</span><span>Scanner</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_2026-12-03.html"><span class="material-symbols-outlined">shield</span><span>My Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_wife_2026-12-03.html"><span class="material-symbols-outlined">shield</span><span>Wife Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="trend_2026-12-03.html"><span class="material-symbols-outlined">trending_up</span><span>Trend</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-[#6dddff] bg-[#141f38] rounded-md shadow-[0_0_15px_rgba(109,221,255,0.1)]" href="#"><span class="material-symbols-outlined">candlestick_chart</span><span>Asset monitor</span></a>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="report_2026-12-03.html">
+      <span class="material-symbols-outlined">dashboard</span><span>My Portfolio</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="report_wife_2026-12-03.html">
+      <span class="material-symbols-outlined">favorite</span><span>Wife Portfolio</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="scanner_2026-12-03.html">
+      <span class="material-symbols-outlined">analytics</span><span>Scanner</span>
+    </a>
+    
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="portfolio_stops_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>My Risk</span>
+    </a>
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="portfolio_stops_wife_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>Wife Risk</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="trend_2026-12-03.html">
+      <span class="material-symbols-outlined">trending_up</span><span>Trend</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-[#6dddff] bg-[#141f38] shadow-[0_0_15px_rgba(109,221,255,0.1)]" href="asset_monitor_2026-12-03.html">
+      <span class="material-symbols-outlined">candlestick_chart</span><span>Asset monitor</span>
+    </a>
   </div>
   <div class="pt-6 mt-6 border-t border-white/10 space-y-2">
-    <button onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left" id="themeToggle"><span class="material-symbols-outlined">light_mode</span><span>Light Mode</span></button>
-    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">2026년 12월 3일 (목요일)</div>
+    <a href="https://github.com/freecjs77-tech/AI-Trading-Assistant-v2/actions/workflows/daily-report.yml" target="_blank" class="flex items-center gap-3 px-4 py-3 w-full text-left bg-[#6dddff]/10 text-[#6dddff] hover:bg-[#6dddff]/20 rounded-md transition-all font-bold text-sm">
+      <span class="material-symbols-outlined">rocket_launch</span><span>Run Workflow</span>
+    </a>
+    <button id="themeToggle" onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left">
+      <span class="material-symbols-outlined">light_mode</span><span>Light Mode</span>
+    </button>
+    
+    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">
+      2026년 12월 3일 (목요일)<br>
+      
+    </div>
   </div>
 </nav>
 <div class="fixed inset-0 bg-black/50 z-40 hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -333,7 +383,7 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
             <span class="text-[10px] text-outline font-label uppercase">BTC-USD</span>
             
           </div>
-          <div class="text-3xl font-headline font-bold mt-1">$51,804</div>
+          <div class="text-3xl font-headline font-bold mt-1">$51,679</div>
           <div class="text-[11px] text-outline mt-1">기준일 2026-12-04
             
           </div>
@@ -359,7 +409,7 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
             <div class="gauge-marker" style="left:0.0%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $51,804</span>
+            <span>저점 $51,679</span>
             <span>고점 $96,929</span>
           </div>
         </div>
@@ -367,10 +417,10 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
         <div>
           <div class="flex items-center justify-between text-[11px] mb-1">
             <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-secondary">가격 위치 14.4%</span>
+            <span class="font-bold text-secondary">가격 위치 14.3%</span>
           </div>
           <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:14.4%"></div>
+            <div class="gauge-marker" style="left:14.3%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
             <span>저점 $39,507</span>
@@ -381,10 +431,10 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
         <div>
           <div class="flex items-center justify-between text-[11px] mb-1">
             <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-secondary">가격 위치 33.1%</span>
+            <span class="font-bold text-secondary">가격 위치 32.9%</span>
           </div>
           <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:33.1%"></div>
+            <div class="gauge-marker" style="left:32.9%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
             <span>저점 $15,787</span>
@@ -397,11 +447,11 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
       <!-- 보조 지표 -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
         
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-46.6%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-27.2%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-46.7%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-27.4%</div></div>
         
         <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">아래 ▼</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-38.9%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-39.1%</div></div>
       </div>
     </div>
     
@@ -415,7 +465,7 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
             <span class="text-[10px] text-outline font-label uppercase">GC=F</span>
             
           </div>
-          <div class="text-3xl font-headline font-bold mt-1">$3,676.80</div>
+          <div class="text-3xl font-headline font-bold mt-1">$3,671.40</div>
           <div class="text-[11px] text-outline mt-1">기준일 2026-12-04
             
           </div>
@@ -435,10 +485,10 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
         <div>
           <div class="flex items-center justify-between text-[11px] mb-1">
             <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-secondary">가격 위치 9.0%</span>
+            <span class="font-bold text-secondary">가격 위치 8.7%</span>
           </div>
           <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:9.0%"></div>
+            <div class="gauge-marker" style="left:8.7%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
             <span>저점 $3,515.40</span>
@@ -449,10 +499,10 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
         <div>
           <div class="flex items-center justify-between text-[11px] mb-1">
             <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-secondary">가격 위치 50.6%</span>
+            <span class="font-bold text-secondary">가격 위치 50.5%</span>
           </div>
           <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:50.6%"></div>
+            <div class="gauge-marker" style="left:50.5%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
             <span>저점 $1,993.20</span>
@@ -463,10 +513,10 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
         <div>
           <div class="flex items-center justify-between text-[11px] mb-1">
             <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-secondary">가격 위치 55.5%</span>
+            <span class="font-bold text-secondary">가격 위치 55.3%</span>
           </div>
           <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:55.5%"></div>
+            <div class="gauge-marker" style="left:55.3%"></div>
           </div>
           <div class="flex items-center justify-between text-[10px] text-outline mt-1">
             <span>저점 $1,630.90</span>
@@ -479,11 +529,11 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
       <!-- 보조 지표 -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
         
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-30.9%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-16.1%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-31.0%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-16.2%</div></div>
         
         <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">아래 ▼</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-17.9%</div></div>
+        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-18.0%</div></div>
       </div>
     </div>
     

@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>META — Detail</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- 공유 사이드바(_sidebar.html)용 Tailwind + Material Symbols. preflight 비활성화로 기존 상세 페이지 CSS는 불변. -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>tailwind.config={darkMode:"class",corePlugins:{preflight:false},theme:{extend:{fontFamily:{body:["'Noto Sans KR'"]}}}}</script>
 <style>
   html.dark {
     --bg: #060e20; --panel: #091328; --panel2: #0f1930;
@@ -151,20 +155,86 @@
 </style>
 </head>
 <body>
+
+<!-- 공유 사이드바 파셜 (nav_prefix='../' 로 렌더됨) -->
+<!-- ── Sidebar Partial ── shared by report_template and related pages ── -->
+<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 transition-all duration-300 ease-in-out md:flex hidden" id="sidebar">
+  <div class="flex items-center gap-3 mb-10">
+    <div class="w-10 h-10 bg-[#00d2fd] rounded flex items-center justify-center">
+      <span class="material-symbols-outlined text-[#004352]" style="font-variation-settings: 'FILL' 1;">dashboard_customize</span>
+    </div>
+    <div>
+      <h2 class="text-lg font-black text-[#6dddff] leading-none">Signal Report</h2>
+      <p class="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Precision Curator</p>
+    </div>
+  </div>
+  <div class="space-y-2 flex-grow">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../report_2026-12-03.html">
+      <span class="material-symbols-outlined">dashboard</span><span>My Portfolio</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../report_wife_2026-12-03.html">
+      <span class="material-symbols-outlined">favorite</span><span>Wife Portfolio</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../scanner_2026-12-03.html">
+      <span class="material-symbols-outlined">analytics</span><span>Scanner</span>
+    </a>
+    
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../portfolio_stops_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>My Risk</span>
+    </a>
+    
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../portfolio_stops_wife_2026-12-03.html">
+      <span class="material-symbols-outlined">shield</span><span>Wife Risk</span>
+    </a>
+    
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../trend_2026-12-03.html">
+      <span class="material-symbols-outlined">trending_up</span><span>Trend</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-md transition-all text-slate-400 hover:bg-white/10 hover:text-white" href="../asset_monitor_2026-12-03.html">
+      <span class="material-symbols-outlined">candlestick_chart</span><span>Asset monitor</span>
+    </a>
+  </div>
+  <div class="pt-6 mt-6 border-t border-white/10 space-y-2">
+    <a href="https://github.com/freecjs77-tech/AI-Trading-Assistant-v2/actions/workflows/daily-report.yml" target="_blank" class="flex items-center gap-3 px-4 py-3 w-full text-left bg-[#6dddff]/10 text-[#6dddff] hover:bg-[#6dddff]/20 rounded-md transition-all font-bold text-sm">
+      <span class="material-symbols-outlined">rocket_launch</span><span>Run Workflow</span>
+    </a>
+    <button id="themeToggle" onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left">
+      <span class="material-symbols-outlined">light_mode</span><span>Light Mode</span>
+    </button>
+    
+    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">
+      2026년 12월 3일 (목요일)<br>
+      
+    </div>
+  </div>
+</nav>
+<div class="fixed inset-0 bg-black/50 z-40 hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="md:ml-64">
 <div class="container">
 
-  <!-- Top Navigation: 다른 주요 페이지로의 이동 링크 -->
-  <nav class="detail-topnav" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:8px;font-size:12px;">
-    <a href="../report_2026-12-03.html" style="color:var(--accent);text-decoration:none;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--panel2);">My Portfolio</a>
-    
-    <a href="../scanner_2026-12-03.html" style="color:var(--text-dim);text-decoration:none;padding:4px 10px;border-radius:6px;">Scanner</a>
-    <a href="../portfolio_stops_2026-12-03.html" style="color:var(--text-dim);text-decoration:none;padding:4px 10px;border-radius:6px;">My Risk</a>
-    <a href="../portfolio_stops_wife_2026-12-03.html" style="color:var(--text-dim);text-decoration:none;padding:4px 10px;border-radius:6px;">Wife Risk</a>
-    <a href="../trend_2026-12-03.html" style="color:var(--text-dim);text-decoration:none;padding:4px 10px;border-radius:6px;">Trend</a>
-    <a href="../asset_monitor_2026-12-03.html" style="color:var(--text-dim);text-decoration:none;padding:4px 10px;border-radius:6px;">Asset monitor</a>
-    <span style="flex:1"></span>
-    <button onclick="toggleTheme()" id="themeToggle" style="background:var(--panel2);border:1px solid var(--border);color:var(--accent);padding:4px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">Light Mode</button>
-  </nav>
+  <!-- Mobile top bar: 사이드바 토글 + 테마 (데스크톱은 좌측 사이드바가 대신함) -->
+  <div class="md:hidden flex items-center justify-between" style="margin-bottom:12px;">
+    <button onclick="toggleSidebar()" title="메뉴" style="background:var(--panel2);border:1px solid var(--border);color:var(--accent);padding:6px 10px;border-radius:6px;cursor:pointer;line-height:1;"><span class="material-symbols-outlined" style="vertical-align:middle;">menu</span></button>
+    <button onclick="toggleTheme()" id="themeToggleHeader" title="테마 전환" style="background:var(--panel2);border:1px solid var(--border);color:var(--accent);padding:6px 10px;border-radius:6px;cursor:pointer;line-height:1;"><span class="material-symbols-outlined" style="vertical-align:middle;">light_mode</span></button>
+  </div>
 
   <!-- Back Navigation -->
   <div style="margin-bottom:16px;">
@@ -843,9 +913,12 @@
   </div>
 
 </div>
+</main>
 <script>
-function toggleTheme(){var h=document.documentElement,d=h.classList.contains('dark'),t=d?'light':'dark';h.classList.remove('dark','light');h.classList.add(t);localStorage.setItem('theme',t);var b=document.getElementById('themeToggle');if(b)b.textContent=t==='dark'?'Light Mode':'Dark Mode';}
-document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeToggle');if(b)b.textContent=document.documentElement.classList.contains('dark')?'Light Mode':'Dark Mode';});
+function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');if(s){s.classList.toggle('hidden');s.classList.toggle('flex');}if(o)o.classList.toggle('hidden');}
+function toggleTheme(){const h=document.documentElement,d=h.classList.contains('dark');h.classList.remove('dark','light');const t=d?'light':'dark';h.classList.add(t);localStorage.setItem('theme',t);updateThemeIcons(t);}
+function updateThemeIcons(t){const i=t==='dark'?'light_mode':'dark_mode',l=t==='dark'?'Light Mode':'Dark Mode';const hb=document.getElementById('themeToggleHeader'),sb=document.getElementById('themeToggle');if(hb){const hs=hb.querySelector('.material-symbols-outlined');if(hs)hs.textContent=i;}if(sb){const ss=sb.querySelectorAll('span');if(ss.length)ss[0].textContent=i;if(ss.length>1)ss[1].textContent=l;}}
+document.addEventListener('DOMContentLoaded',function(){updateThemeIcons(document.documentElement.classList.contains('dark')?'dark':'light');});
 </script>
 </body>
 </html>
