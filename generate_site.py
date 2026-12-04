@@ -57,6 +57,13 @@ def prepare_deploy():
     if trend_files:
         print(f"trend pages copied ({len(trend_files)} files)")
 
+    # 자산 모니터 페이지 복사 (5대 자산 고점/저점)
+    asset_monitor_files = sorted(glob.glob(os.path.join(REPORTS_DIR, "asset_monitor_*.html")))
+    for f in asset_monitor_files:
+        shutil.copy2(f, DEPLOY_DIR)
+    if asset_monitor_files:
+        print(f"asset monitor pages copied ({len(asset_monitor_files)} files)")
+
     # Portfolio Stop Signal 페이지 복사 (me + wife)
     stop_files = sorted(glob.glob(os.path.join(REPORTS_DIR, "portfolio_stops_*.html")))
     for f in stop_files:

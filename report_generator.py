@@ -737,6 +737,32 @@ def generate_scanner_pages(
     return [out_path]
 
 
+def generate_asset_monitor_page(assets: list, output_dir: str,
+                                date_str: str | None = None,
+                                template_dir: str | None = None) -> str:
+    """5대 자산 고점/저점 모니터 페이지 렌더 (가격 기반). 반환: 저장 경로."""
+    if date_str is None:
+        date_str = datetime.now().strftime("%Y-%m-%d")
+    if template_dir is None:
+        template_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+    env = Environment(loader=FileSystemLoader(template_dir), autoescape=False)
+    template = env.get_template("asset_monitor.html")
+    context = {
+        "date": date_str,
+        "date_ko": _date_ko(date_str),
+        "assets": assets,
+        "nav_portfolio": f"report_{date_str}.html",
+        "nav_scanner": f"scanner_{date_str}.html",
+        "nav_trend": f"trend_{date_str}.html",
+    }
+    html = template.render(**context)
+    os.makedirs(output_dir, exist_ok=True)
+    out_path = os.path.join(output_dir, f"asset_monitor_{date_str}.html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(html)
+    return out_path
+
+
 # 디아이티(110990) 식별 키 — owner별로 weights_by_ticker 키가 다름
 # (me는 종목명 "디아이티", wife는 티커 "110990"으로 저장됨). 둘 다 매칭한다.
 DIT_WEIGHT_KEYS = ("디아이티", "110990")

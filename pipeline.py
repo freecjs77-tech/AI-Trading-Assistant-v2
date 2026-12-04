@@ -459,6 +459,23 @@ def run_pipeline(project_dir: str, skip_ocr: bool = False, skip_fetch: bool = Fa
         )
         print(f"  OK {len(scanner_files)} scanner pages generated")
 
+        # Step 4f: Asset Monitor (5대 자산 고점/저점 — 가격 기반, 포트폴리오 무관)
+        # 5개 yfinance 호출이라 가벼움 → SKIP_SCANNERS와 분리, SKIP_ASSET_MONITOR로만 제어.
+        skip_asset_monitor = os.environ.get("SKIP_ASSET_MONITOR", "").lower() in ("1", "true", "yes")
+        if skip_asset_monitor:
+            print("[Step 4f] SKIP_ASSET_MONITOR=1 — 자산 모니터 스킵")
+        else:
+            print("[Step 4f] Asset monitor (5대 자산 고점/저점)...")
+            try:
+                from asset_monitor import build_asset_monitor
+                from report_generator import generate_asset_monitor_page
+                _assets = build_asset_monitor(today)
+                _am_out = generate_asset_monitor_page(_assets, reports_dir, today)
+                _ok = sum(1 for a in _assets if a.get("status") == "OK")
+                print(f"  OK 자산 모니터 -> {_am_out} ({_ok}/{len(_assets)} 정상)")
+            except Exception as _ame:
+                print(f"  WARN 자산 모니터 생성 실패 (스킵): {_ame}")
+
         # Step 5a: Charts + Detail pages
         print("[Step 5a] Generating charts...")
         details_dir = os.path.join(reports_dir, "details")
