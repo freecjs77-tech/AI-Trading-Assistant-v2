@@ -5,40 +5,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Asset Monitor — 2026-12-03</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<!-- 공유 사이드바(_sidebar.html)용 Tailwind + Material Symbols. preflight 비활성화로 본문 CSS는 불변. -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<script>
-tailwind.config={darkMode:"class",theme:{extend:{colors:{
-"surface-container":"rgb(var(--c-surface-container)/<alpha-value>)","surface-container-highest":"rgb(var(--c-surface-container-highest)/<alpha-value>)",
-"surface-dim":"rgb(var(--c-surface-dim)/<alpha-value>)","surface":"rgb(var(--c-surface)/<alpha-value>)",
-"surface-container-high":"rgb(var(--c-surface-container-high)/<alpha-value>)","surface-container-low":"rgb(var(--c-surface-container-low)/<alpha-value>)",
-"surface-bright":"rgb(var(--c-surface-bright)/<alpha-value>)","surface-variant":"rgb(var(--c-surface-variant)/<alpha-value>)",
-"background":"rgb(var(--c-background)/<alpha-value>)",
-"primary":"rgb(var(--c-primary)/<alpha-value>)","primary-dim":"rgb(var(--c-primary-dim)/<alpha-value>)",
-"primary-container":"rgb(var(--c-primary-container)/<alpha-value>)","on-primary":"rgb(var(--c-on-primary)/<alpha-value>)",
-"secondary":"rgb(var(--c-secondary)/<alpha-value>)","secondary-dim":"rgb(var(--c-secondary-dim)/<alpha-value>)",
-"secondary-container":"rgb(var(--c-secondary-container)/<alpha-value>)",
-"tertiary":"rgb(var(--c-tertiary)/<alpha-value>)","tertiary-dim":"rgb(var(--c-tertiary-dim)/<alpha-value>)",
-"tertiary-container":"rgb(var(--c-tertiary-container)/<alpha-value>)",
-"on-surface":"rgb(var(--c-on-surface)/<alpha-value>)","on-surface-variant":"rgb(var(--c-on-surface-variant)/<alpha-value>)",
-"on-background":"rgb(var(--c-on-background)/<alpha-value>)",
-"outline":"rgb(var(--c-outline)/<alpha-value>)","outline-variant":"rgb(var(--c-outline-variant)/<alpha-value>)",
-"error":"rgb(var(--c-error)/<alpha-value>)","error-container":"rgb(var(--c-error-container)/<alpha-value>)"
-},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},fontFamily:{headline:["Space Grotesk"],body:["Manrope"],label:["Inter"]}}}}
-</script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>tailwind.config={darkMode:"class",corePlugins:{preflight:false}}</script>
 <style>
-html.dark{--c-surface-container:15 25 48;--c-surface-container-highest:25 37 64;--c-surface-dim:6 14 32;--c-surface:6 14 32;--c-surface-container-high:20 31 56;--c-surface-container-low:9 19 40;--c-surface-bright:31 43 73;--c-surface-variant:25 37 64;--c-background:6 14 32;--c-primary:109 221 255;--c-primary-dim:0 195 235;--c-primary-container:0 210 253;--c-on-primary:0 76 94;--c-secondary:0 229 188;--c-secondary-dim:0 201 165;--c-secondary-container:16 110 0;--c-tertiary:255 113 102;--c-tertiary-dim:229 26 34;--c-tertiary-container:245 40 43;--c-on-surface:222 229 255;--c-on-surface-variant:163 170 196;--c-on-background:222 229 255;--c-outline:109 117 140;--c-outline-variant:64 72 93;--c-error:255 113 108;--c-error-container:159 5 25}
-html.light{--c-surface-container:255 255 255;--c-surface-container-highest:226 232 240;--c-surface-dim:226 232 240;--c-surface:241 245 249;--c-surface-container-high:248 250 252;--c-surface-container-low:255 255 255;--c-surface-bright:248 250 252;--c-surface-variant:241 245 249;--c-background:241 245 249;--c-primary:2 132 199;--c-primary-dim:3 105 161;--c-primary-container:224 242 254;--c-secondary:5 150 105;--c-secondary-dim:4 120 87;--c-secondary-container:167 243 208;--c-tertiary:220 38 38;--c-tertiary-dim:185 28 28;--c-tertiary-container:254 202 202;--c-on-surface:15 23 42;--c-on-surface-variant:71 85 105;--c-on-background:15 23 42;--c-outline:100 116 139;--c-outline-variant:148 163 184;--c-error:220 38 38;--c-error-container:254 226 226}
-.amber{color:#fbbf24}
-.gauge-track{position:relative;height:10px;border-radius:9999px;overflow:hidden}
-.gauge-price{background:linear-gradient(90deg,#22c55e 0%,#a3aac4 50%,#ef4444 100%)}
-.gauge-yield{background:linear-gradient(90deg,#ef4444 0%,#a3aac4 50%,#22c55e 100%)}
-.gauge-marker{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;background:#dee5ff;box-shadow:0 0 0 2px rgba(6,14,32,.6);transform:translateX(-2px)}
-html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+  /* ===== 디자인 토큰 ===== */
+  :root, html.dark {
+    --bg: #0C111B;
+    --card: #121A28;
+    --line: #1E2738;
+    --line-strong: #263043;
+    --text: #E7ECF4;
+    --text-strong: #FFFFFF;
+    --text-2: #AEB8C9;
+    --text-3: #8E9AAF;
+    --track-mid: #3A4558;
+    --cheap: #4F8DF5;   /* 저점(분할매수 참고) 쪽 */
+    --rich: #E8893C;    /* 고점(신규 매수 자제) 쪽 */
+    --dot: #FFFFFF;
+    --z-cheap-bg: #1B2C4A;  --z-cheap-fg: #9CC2FF;  --z-cheap-ring: #4F8DF5;
+    --z-low-bg: #17303A;    --z-low-fg: #8FD3E0;    --z-low-ring: #2FA8B8;
+    --z-neutral-bg: #232B38; --z-neutral-fg: #C3CBD8; --z-neutral-ring: #7E8899;
+    --z-high-bg: #3A2A1A;   --z-high-fg: #F5BE8A;   --z-high-ring: #E8893C;
+    --z-hot-bg: #3E2019;    --z-hot-fg: #F7A38E;    --z-hot-ring: #D9644A;
+  }
+  html.light {
+    --bg: #F4F6FA;
+    --card: #FFFFFF;
+    --line: #E1E6EE;
+    --line-strong: #CDD5E1;
+    --text: #1A2233;
+    --text-strong: #0B1220;
+    --text-2: #4A5568;
+    --text-3: #5F6B7D;
+    --track-mid: #C9D1DD;
+    --cheap: #2F6FDB;
+    --rich: #C96A1E;
+    --dot: #1A2233;
+    --z-cheap-bg: #E3EDFF;  --z-cheap-fg: #1E4FA8;  --z-cheap-ring: #2F6FDB;
+    --z-low-bg: #DDF3F6;    --z-low-fg: #136B78;    --z-low-ring: #1F8F9E;
+    --z-neutral-bg: #E8ECF2; --z-neutral-fg: #3F4A5C; --z-neutral-ring: #7E8899;
+    --z-high-bg: #FCEBDD;   --z-high-fg: #8A4512;   --z-high-ring: #C96A1E;
+    --z-hot-bg: #FBE3DD;    --z-hot-fg: #8E2F1C;    --z-hot-ring: #C14E36;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans KR', system-ui, sans-serif; }
+  .mono, .price, .tk, .pos-v, .pos-range, .metric b, .ov-label span, .date-chip { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  a { color: inherit; }
+
+  /* ===== 본문 레이아웃 (사이드바는 공유 _sidebar.html) ===== */
+  .main { min-width: 0; max-width: 1240px; padding: 36px 40px 48px; display: flex; flex-direction: column; gap: 28px; }
+
+  .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .page-head h1 { margin: 0; font-size: 30px; letter-spacing: -.01em; }
+  .page-head p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+  .head-tools { display: flex; gap: 10px; align-items: center; }
+  .date-chip { font-size: 13px; color: var(--text-2); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+
+  /* ===== 한눈에 보기 ===== */
+  .overview { padding: 24px 28px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .ov-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .ov-top h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+  .ov-axis { position: relative; height: 128px; margin: 0 40px; }
+  .ov-axis::before { content: ""; position: absolute; left: 0; right: 0; top: 58px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--cheap), var(--track-mid) 50%, var(--rich)); }
+  .ov-pin { position: absolute; top: 0; height: 128px; width: 0; }
+  .ov-label { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .ov-label b { font-size: 13px; font-weight: 600; }
+  .ov-label span { font-size: 11px; color: var(--text-3); }
+  .ov-pin.up .ov-label { bottom: 82px; }
+  .ov-pin.down .ov-label { top: 82px; }
+  .ov-stem { position: absolute; left: 0; width: 1px; height: 12px; background: var(--text-3); }
+  .ov-pin.up .ov-stem { top: 46px; }
+  .ov-pin.down .ov-stem { top: 68px; }
+  .ov-dot { position: absolute; top: 55px; left: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ring); }
+  .ov-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+  .ov-note { margin: 0; font-size: 12px; color: var(--text-3); }
+  .ov-rows { display: none; flex-direction: column; gap: 12px; }
+  .ov-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px; align-items: center; gap: 10px; }
+  .ov-name { font-size: 13px; font-weight: 500; }
+
+  /* ===== 위치 막대 (공통) ===== */
+  .track { position: relative; height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--cheap), var(--track-mid) 50%, var(--rich)); }
+  .dot { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--card), 0 1px 3px rgba(0,0,0,.35); }
+
+  /* ===== 구간 배지 ===== */
+  .badge { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+  .badge.sm { font-size: 11px; padding: 4px 0; text-align: center; }
+  .z-cheap   { background: var(--z-cheap-bg);   color: var(--z-cheap-fg);   --ring: var(--z-cheap-ring); }
+  .z-low     { background: var(--z-low-bg);     color: var(--z-low-fg);     --ring: var(--z-low-ring); }
+  .z-neutral { background: var(--z-neutral-bg); color: var(--z-neutral-fg); --ring: var(--z-neutral-ring); }
+  .z-high    { background: var(--z-high-bg);    color: var(--z-high-fg);    --ring: var(--z-high-ring); }
+  .z-hot     { background: var(--z-hot-bg);     color: var(--z-hot-fg);     --ring: var(--z-hot-ring); }
+  .ov-dot.z-cheap, .ov-dot.z-low, .ov-dot.z-neutral, .ov-dot.z-high, .ov-dot.z-hot { background: var(--dot); }
+
+  /* ===== 자산 카드 ===== */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 18px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .name { display: flex; align-items: baseline; gap: 8px; }
+  .name h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .tk { font-size: 12px; color: var(--text-3); }
+  .price { font-size: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
+  .date { font-size: 12px; color: var(--text-3); }
+  .zone { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .act { font-size: 12px; color: var(--text-2); }
+  .act.warn { color: var(--rich); font-weight: 600; }
+  .positions { display: flex; flex-direction: column; gap: 12px; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); padding: 0 94px 0 38px; }
+  .pos-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px; align-items: center; column-gap: 10px; row-gap: 3px; }
+  .pos-p { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .pos-v { font-size: 13px; font-weight: 500; text-align: right; white-space: nowrap; }
+  .pos-range { grid-column: 2 / 4; font-size: 11px; color: var(--text-3); }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .metric { display: flex; flex-direction: column; gap: 3px; }
+  .metric span { font-size: 11px; color: var(--text-3); }
+  .metric b { font-size: 15px; font-weight: 600; }
+
+  .foot { display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.6; color: var(--text-3); border-top: 1px solid var(--line); padding-top: 18px; }
+  .foot p { margin: 0; }
+
+  /* ===== 모바일 ===== */
+  @media (max-width: 640px) {
+    .main { padding: 20px 16px 32px; gap: 18px; }
+    .page-head h1 { font-size: 24px; }
+    .overview { padding: 16px; }
+    .ov-axis, .ov-ends { display: none; }
+    .ov-rows { display: flex; }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .card { padding: 18px 16px; gap: 14px; }
+    .price { font-size: 24px; }
+  }
 </style>
 </head>
-<body class="bg-surface text-on-surface font-body">
+<body>
 
 <!-- Sidebar (공유 파셜) -->
 <!-- ── Sidebar Partial ── shared by report_template and related pages ── -->
@@ -111,443 +220,307 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
 </nav>
 <div class="fixed inset-0 bg-black/50 z-40 hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-<main class="md:ml-64 min-h-screen">
-  <header class="flex justify-between items-center w-full px-8 py-4 bg-surface/60 backdrop-blur-xl z-40 shadow-[0_40px_40px_0_rgba(222,229,255,0.08)] sticky top-0">
-    <div class="flex items-center gap-4">
-      <button class="md:hidden text-on-surface" onclick="toggleSidebar()"><span class="material-symbols-outlined">menu</span></button>
-      <span class="text-xl font-bold text-on-surface uppercase font-headline tracking-tight">Asset Monitor</span>
-      <span class="text-xs text-outline font-label hidden sm:block">고점/저점 위치 · 가격 기반</span>
+
+
+<main class="main md:ml-64">
+  <header class="page-head">
+    <div>
+      <h1>자산 모니터</h1>
+      <p>각 자산의 1·3·5년 자기 범위 안에서 현재 위치 · 가격 기반 · 자산 간 순위 아님</p>
     </div>
-    <button id="themeToggleHeader" onclick="toggleTheme()" class="p-2 text-on-surface/60 hover:text-primary transition-colors" title="Toggle Theme"><span class="material-symbols-outlined">light_mode</span></button>
+    <div class="head-tools">
+      <button type="button" class="icon-btn md:hidden" onclick="toggleSidebar()" aria-label="메뉴 열기"><span class="material-symbols-outlined">menu</span></button>
+      <span class="date-chip">2026년 12월 3일 (목요일) 기준</span>
+      <button type="button" class="icon-btn" id="themeToggleHeader" onclick="toggleTheme()" aria-label="라이트/다크 모드 전환"><span class="material-symbols-outlined">light_mode</span></button>
+    </div>
   </header>
 
-  <div class="p-8 space-y-6 max-w-[1100px] mx-auto">
-    <p class="text-xs text-on-surface-variant leading-relaxed">
-      각 자산의 <b>자기 과거(1·3·5년) 대비 현재 위치</b>를 가격 기준으로 표시합니다. 자산 간 비교·순위가 아니며, 고점/과열 구간의 신규 매수를 피하고 저점/조정 구간의 분할매수 타이밍을 참고하는 용도입니다.
-      국채는 <b>고금리 = 저평가</b>로 색/방향이 반전됩니다. 밸류에이션(PER·MVRV·실질금리)과 추세는 점수에 반영하지 않습니다.
-    </p>
-
-    
-
-    
-    
-    <div class="rounded-xl bg-surface-container p-6 border border-outline-variant/10">
-      <!-- 헤더 -->
-      <div class="flex items-start justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-headline font-bold">S&P 500</h2>
-            <span class="text-[10px] text-outline font-label uppercase">^GSPC</span>
-            
-          </div>
-          <div class="text-3xl font-headline font-bold mt-1">7,405.98</div>
-          <div class="text-[11px] text-outline mt-1">기준일 2026-12-03
-            
-          </div>
-        </div>
-        <div class="text-right">
-          
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-bold border text-on-surface-variant bg-surface-container-high border-outline-variant/30">중립</span>
-          <div class="text-[11px] text-on-surface-variant mt-1.5">관망</div>
-          
-          
-        </div>
-      </div>
-
-      <!-- 1/3/5년 게이지 -->
-      <div class="space-y-3">
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-on-surface-variant">가격 위치 72.0%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:72.0%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 6,343.72</span>
-            <span>고점 7,818.93</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-on-surface-variant">가격 위치 87.4%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:87.4%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 4,549.34</span>
-            <span>고점 7,818.93</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-on-surface-variant">가격 위치 90.3%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:90.3%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 3,577.03</span>
-            <span>고점 7,818.93</span>
-          </div>
-        </div>
-        
-      </div>
-
-      <!-- 보조 지표 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-on-surface">-5.3%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">+0.6%</div></div>
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">위 ▲</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-4.4%</div></div>
-      </div>
+  <section class="panel overview" aria-labelledby="ov-h">
+    <div class="ov-top">
+      <h2 id="ov-h">한눈에 보기 · 1년 범위 내 위치</h2>
+      
+      <div class="chips"><span class="chip z-cheap">저평가권 3</span><span class="chip z-low">저점권 1</span><span class="chip z-neutral">중립 1</span></div>
+      
     </div>
     
+    <div class="ov-axis"><div class="ov-pin up" style="left:0.0%"><div class="ov-label"><b>비트코인</b><span>0.0%</span></div><i class="ov-stem"></i><i class="ov-dot z-cheap"></i></div><div class="ov-pin down" style="left:8.5%"><div class="ov-label"><b>금</b><span>8.5%</span></div><i class="ov-stem"></i><i class="ov-dot z-cheap"></i></div><div class="ov-pin up" style="left:17.4%"><div class="ov-label"><b>미국 10년 국채</b><span>100 − 82.6 = 17.4</span></div><i class="ov-stem"></i><i class="ov-dot z-cheap"></i></div><div class="ov-pin down" style="left:56.3%"><div class="ov-label"><b>Nasdaq 100</b><span>56.3%</span></div><i class="ov-stem"></i><i class="ov-dot z-low"></i></div><div class="ov-pin up" style="left:72.0%"><div class="ov-label"><b>S&P 500</b><span>72.0%</span></div><i class="ov-stem"></i><i class="ov-dot z-neutral"></i></div></div>
+    <div class="ov-rows"><div class="ov-row"><span class="ov-name">비트코인</span><div class="track sm"><i class="dot" style="left:0.0%"></i></div><span class="badge sm z-cheap">저평가권</span></div><div class="ov-row"><span class="ov-name">금</span><div class="track sm"><i class="dot" style="left:8.5%"></i></div><span class="badge sm z-cheap">저평가권</span></div><div class="ov-row"><span class="ov-name">미국 10년 국채</span><div class="track sm"><i class="dot" style="left:17.4%"></i></div><span class="badge sm z-cheap">저평가권</span></div><div class="ov-row"><span class="ov-name">Nasdaq 100</span><div class="track sm"><i class="dot" style="left:56.3%"></i></div><span class="badge sm z-low">저점권</span></div><div class="ov-row"><span class="ov-name">S&P 500</span><div class="track sm"><i class="dot" style="left:72.0%"></i></div><span class="badge sm z-neutral">중립</span></div></div>
+    <div class="ov-ends"><span>← 1년 저점 · 분할매수 참고 쪽</span><span>1년 고점 · 신규 매수 자제 쪽 →</span></div>
+    <p class="ov-note">국채는 고금리 = 저평가이므로 같은 방향으로 맞추기 위해 (100 − 금리 위치)로 표시합니다.</p>
     
-    <div class="rounded-xl bg-surface-container p-6 border border-outline-variant/10">
-      <!-- 헤더 -->
-      <div class="flex items-start justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-headline font-bold">Nasdaq 100</h2>
-            <span class="text-[10px] text-outline font-label uppercase">^NDX</span>
-            
-          </div>
-          <div class="text-3xl font-headline font-bold mt-1">27,610.99</div>
-          <div class="text-[11px] text-outline mt-1">기준일 2026-12-03
-            
-          </div>
-        </div>
-        <div class="text-right">
-          
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-bold border text-primary bg-primary/15 border-primary/40">저점권</span>
-          <div class="text-[11px] text-primary mt-1.5">관찰·분할 참고</div>
-          
-          
-        </div>
-      </div>
+  </section>
 
-      <!-- 1/3/5년 게이지 -->
-      <div class="space-y-3">
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-primary">가격 위치 56.3%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:56.3%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 22,953.38</span>
-            <span>고점 31,224.47</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-primary">가격 위치 76.6%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:76.6%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 15,788.05</span>
-            <span>고점 31,224.47</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-primary">가격 위치 82.4%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:82.4%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 10,679.34</span>
-            <span>고점 31,224.47</span>
-          </div>
-        </div>
-        
-      </div>
-
-      <!-- 보조 지표 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-11.6%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-1.9%</div></div>
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">아래 ▼</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-6.3%</div></div>
-      </div>
-    </div>
+  <section class="grid" aria-label="자산별 상세">
     
+    <article class="card">
+      <div class="card-head">
+        <div class="id">
+          <div class="name"><h3>S&P 500</h3><span class="tk">^GSPC</span></div>
+          <div class="price">7,405.98</div>
+          <div class="date">기준일 2026-12-03</div>
+        </div>
+        <div class="zone">
+          
+          <span class="badge z-neutral">중립</span>
+          <span class="act">관망</span>
+          
+          
+        </div>
+      </div>
+      
+      <div class="positions">
+        <div class="axis"><span>저점</span><span>고점</span></div>
+        
+        <div class="pos-row">
+          <span class="pos-p">1Y</span>
+          <div class="track"><i class="dot" style="left:72.0%"></i></div>
+          <span class="pos-v">72.0%</span>
+          <span class="pos-range">저점–고점 6,343.72 – 7,818.93</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">3Y</span>
+          <div class="track"><i class="dot" style="left:87.4%"></i></div>
+          <span class="pos-v">87.4%</span>
+          <span class="pos-range">저점–고점 4,549.34 – 7,818.93</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">5Y</span>
+          <div class="track"><i class="dot" style="left:90.3%"></i></div>
+          <span class="pos-v">90.3%</span>
+          <span class="pos-range">저점–고점 3,577.03 – 7,818.93</span>
+        </div>
+        
+      </div>
+      
+      <div class="metrics">
+        
+        <div class="metric"><span>52주 고점 대비</span><b>-5.3%</b></div>
+        <div class="metric"><span>200일 이격률</span><b>+0.6%</b></div>
+        
+        <div class="metric"><span>200일선</span><b>위 ▲</b></div>
+        <div class="metric"><span>3개월 변화</span><b>-4.4%</b></div>
+      </div>
+    </article>
     
-    <div class="rounded-xl bg-surface-container p-6 border border-outline-variant/10">
-      <!-- 헤더 -->
-      <div class="flex items-start justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-headline font-bold">미국 10년 국채</h2>
-            <span class="text-[10px] text-outline font-label uppercase">^TNX</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">금리</span>
-          </div>
-          <div class="text-3xl font-headline font-bold mt-1">5.08%</div>
-          <div class="text-[11px] text-outline mt-1">기준일 2026-12-03
-            
-          </div>
+    <article class="card">
+      <div class="card-head">
+        <div class="id">
+          <div class="name"><h3>Nasdaq 100</h3><span class="tk">^NDX</span></div>
+          <div class="price">27,610.99</div>
+          <div class="date">기준일 2026-12-03</div>
         </div>
-        <div class="text-right">
+        <div class="zone">
           
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-bold border text-secondary bg-secondary/15 border-secondary/40">저평가권</span>
-          <div class="text-[11px] text-secondary mt-1.5">분할매수 참고</div>
+          <span class="badge z-low">저점권</span>
+          <span class="act">관찰·분할 참고</span>
           
           
         </div>
       </div>
-
-      <!-- 1/3/5년 게이지 -->
-      <div class="space-y-3">
+      
+      <div class="positions">
+        <div class="axis"><span>저점</span><span>고점</span></div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-secondary">금리 위치 82.6%</span>
-          </div>
-          <div class="gauge-track gauge-yield">
-            <div class="gauge-marker" style="left:82.6%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저금리 3.96%</span>
-            <span>고금리 5.31%</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">1Y</span>
+          <div class="track"><i class="dot" style="left:56.3%"></i></div>
+          <span class="pos-v">56.3%</span>
+          <span class="pos-range">저점–고점 22,953.38 – 31,224.47</span>
         </div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-secondary">금리 위치 86.1%</span>
-          </div>
-          <div class="gauge-track gauge-yield">
-            <div class="gauge-marker" style="left:86.1%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저금리 3.62%</span>
-            <span>고금리 5.31%</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">3Y</span>
+          <div class="track"><i class="dot" style="left:76.6%"></i></div>
+          <span class="pos-v">76.6%</span>
+          <span class="pos-range">저점–고점 15,788.05 – 31,224.47</span>
         </div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-secondary">금리 위치 94.1%</span>
-          </div>
-          <div class="gauge-track gauge-yield">
-            <div class="gauge-marker" style="left:94.1%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저금리 1.34%</span>
-            <span>고금리 5.31%</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">5Y</span>
+          <div class="track"><i class="dot" style="left:82.4%"></i></div>
+          <span class="pos-v">82.4%</span>
+          <span class="pos-range">저점–고점 10,679.34 – 31,224.47</span>
         </div>
         
       </div>
-
-      <!-- 보조 지표 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
+      
+      <div class="metrics">
         
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">위 ▲</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-secondary">+6.6%</div></div>
+        <div class="metric"><span>52주 고점 대비</span><b>-11.6%</b></div>
+        <div class="metric"><span>200일 이격률</span><b>-1.9%</b></div>
+        
+        <div class="metric"><span>200일선</span><b>아래 ▼</b></div>
+        <div class="metric"><span>3개월 변화</span><b>-6.3%</b></div>
       </div>
-    </div>
+    </article>
     
+    <article class="card">
+      <div class="card-head">
+        <div class="id">
+          <div class="name"><h3>미국 10년 국채</h3><span class="tk">^TNX</span></div>
+          <div class="price">5.08%</div>
+          <div class="date">금리 · 기준일 2026-12-03</div>
+        </div>
+        <div class="zone">
+          
+          <span class="badge z-cheap">저평가권</span>
+          <span class="act">분할매수 참고</span>
+          
+          
+        </div>
+      </div>
+      
+      <div class="positions">
+        <div class="axis"><span>고금리 (저평가)</span><span>저금리 (고평가)</span></div>
+        
+        <div class="pos-row">
+          <span class="pos-p">1Y</span>
+          <div class="track"><i class="dot" style="left:17.400000000000006%"></i></div>
+          <span class="pos-v">금리 82.6%</span>
+          <span class="pos-range">저금리–고금리 3.96% – 5.31%</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">3Y</span>
+          <div class="track"><i class="dot" style="left:13.900000000000006%"></i></div>
+          <span class="pos-v">금리 86.1%</span>
+          <span class="pos-range">저금리–고금리 3.62% – 5.31%</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">5Y</span>
+          <div class="track"><i class="dot" style="left:5.900000000000006%"></i></div>
+          <span class="pos-v">금리 94.1%</span>
+          <span class="pos-range">저금리–고금리 1.34% – 5.31%</span>
+        </div>
+        
+      </div>
+      
+      <div class="metrics">
+        
+        <div class="metric"><span>200일선</span><b>위 ▲</b></div>
+        <div class="metric"><span>3개월 변화</span><b>+6.6%</b></div>
+      </div>
+    </article>
     
-    <div class="rounded-xl bg-surface-container p-6 border border-outline-variant/10">
-      <!-- 헤더 -->
-      <div class="flex items-start justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-headline font-bold">비트코인</h2>
-            <span class="text-[10px] text-outline font-label uppercase">BTC-USD</span>
-            
-          </div>
-          <div class="text-3xl font-headline font-bold mt-1">$51,679</div>
-          <div class="text-[11px] text-outline mt-1">기준일 2026-12-04
-            
-          </div>
+    <article class="card">
+      <div class="card-head">
+        <div class="id">
+          <div class="name"><h3>비트코인</h3><span class="tk">BTC-USD</span></div>
+          <div class="price">$51,747</div>
+          <div class="date">기준일 2026-12-04</div>
         </div>
-        <div class="text-right">
+        <div class="zone">
           
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-bold border text-secondary bg-secondary/15 border-secondary/40">저평가권</span>
-          <div class="text-[11px] text-secondary mt-1.5">분할매수 참고</div>
+          <span class="badge z-cheap">저평가권</span>
+          <span class="act">분할매수 참고</span>
           
           
         </div>
       </div>
-
-      <!-- 1/3/5년 게이지 -->
-      <div class="space-y-3">
+      
+      <div class="positions">
+        <div class="axis"><span>저점</span><span>고점</span></div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-secondary">가격 위치 0.0%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:0.0%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $51,679</span>
-            <span>고점 $96,929</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">1Y</span>
+          <div class="track"><i class="dot" style="left:0.0%"></i></div>
+          <span class="pos-v">0.0%</span>
+          <span class="pos-range">저점–고점 $51,747 – $96,929</span>
         </div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-secondary">가격 위치 14.3%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:14.3%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $39,507</span>
-            <span>고점 $124,753</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">3Y</span>
+          <div class="track"><i class="dot" style="left:14.4%"></i></div>
+          <span class="pos-v">14.4%</span>
+          <span class="pos-range">저점–고점 $39,507 – $124,753</span>
         </div>
         
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-secondary">가격 위치 32.9%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:32.9%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $15,787</span>
-            <span>고점 $124,753</span>
-          </div>
+        <div class="pos-row">
+          <span class="pos-p">5Y</span>
+          <div class="track"><i class="dot" style="left:33.0%"></i></div>
+          <span class="pos-v">33.0%</span>
+          <span class="pos-range">저점–고점 $15,787 – $124,753</span>
         </div>
         
       </div>
-
-      <!-- 보조 지표 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
+      
+      <div class="metrics">
         
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-46.7%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-27.4%</div></div>
+        <div class="metric"><span>52주 고점 대비</span><b>-46.6%</b></div>
+        <div class="metric"><span>200일 이격률</span><b>-27.3%</b></div>
         
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">아래 ▼</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-39.1%</div></div>
+        <div class="metric"><span>200일선</span><b>아래 ▼</b></div>
+        <div class="metric"><span>3개월 변화</span><b>-39.0%</b></div>
       </div>
-    </div>
+    </article>
     
+    <article class="card">
+      <div class="card-head">
+        <div class="id">
+          <div class="name"><h3>금</h3><span class="tk">GC=F</span></div>
+          <div class="price">$3,669.10</div>
+          <div class="date">기준일 2026-12-04</div>
+        </div>
+        <div class="zone">
+          
+          <span class="badge z-cheap">저평가권</span>
+          <span class="act">분할매수 참고</span>
+          
+          
+        </div>
+      </div>
+      
+      <div class="positions">
+        <div class="axis"><span>저점</span><span>고점</span></div>
+        
+        <div class="pos-row">
+          <span class="pos-p">1Y</span>
+          <div class="track"><i class="dot" style="left:8.5%"></i></div>
+          <span class="pos-v">8.5%</span>
+          <span class="pos-range">저점–고점 $3,515.40 – $5,318.40</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">3Y</span>
+          <div class="track"><i class="dot" style="left:50.4%"></i></div>
+          <span class="pos-v">50.4%</span>
+          <span class="pos-range">저점–고점 $1,993.20 – $5,318.40</span>
+        </div>
+        
+        <div class="pos-row">
+          <span class="pos-p">5Y</span>
+          <div class="track"><i class="dot" style="left:55.3%"></i></div>
+          <span class="pos-v">55.3%</span>
+          <span class="pos-range">저점–고점 $1,630.90 – $5,318.40</span>
+        </div>
+        
+      </div>
+      
+      <div class="metrics">
+        
+        <div class="metric"><span>52주 고점 대비</span><b>-31.0%</b></div>
+        <div class="metric"><span>200일 이격률</span><b>-16.3%</b></div>
+        
+        <div class="metric"><span>200일선</span><b>아래 ▼</b></div>
+        <div class="metric"><span>3개월 변화</span><b>-18.0%</b></div>
+      </div>
+    </article>
     
-    <div class="rounded-xl bg-surface-container p-6 border border-outline-variant/10">
-      <!-- 헤더 -->
-      <div class="flex items-start justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-headline font-bold">금</h2>
-            <span class="text-[10px] text-outline font-label uppercase">GC=F</span>
-            
-          </div>
-          <div class="text-3xl font-headline font-bold mt-1">$3,671.40</div>
-          <div class="text-[11px] text-outline mt-1">기준일 2026-12-04
-            
-          </div>
-        </div>
-        <div class="text-right">
-          
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-bold border text-secondary bg-secondary/15 border-secondary/40">저평가권</span>
-          <div class="text-[11px] text-secondary mt-1.5">분할매수 참고</div>
-          
-          
-        </div>
-      </div>
+  </section>
 
-      <!-- 1/3/5년 게이지 -->
-      <div class="space-y-3">
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">1년</span>
-            <span class="font-bold text-secondary">가격 위치 8.7%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:8.7%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $3,515.40</span>
-            <span>고점 $5,318.40</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">3년</span>
-            <span class="font-bold text-secondary">가격 위치 50.5%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:50.5%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $1,993.20</span>
-            <span>고점 $5,318.40</span>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="text-on-surface-variant font-label">5년</span>
-            <span class="font-bold text-secondary">가격 위치 55.3%</span>
-          </div>
-          <div class="gauge-track gauge-price">
-            <div class="gauge-marker" style="left:55.3%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-outline mt-1">
-            <span>저점 $1,630.90</span>
-            <span>고점 $5,318.40</span>
-          </div>
-        </div>
-        
-      </div>
-
-      <!-- 보조 지표 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-outline-variant/10 text-xs">
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">52주 고점 대비</div><div class="font-bold text-tertiary">-31.0%</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일 이격률</div><div class="font-bold">-16.2%</div></div>
-        
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">200일선</div><div class="font-bold">아래 ▼</div></div>
-        <div><div class="text-[10px] text-outline uppercase mb-0.5">3개월 변화</div><div class="font-bold text-tertiary">-18.0%</div></div>
-      </div>
-    </div>
-    
-
-    <p class="text-[10px] text-outline mt-6 pt-4 border-t border-outline-variant/10">
-      데이터 소스: yfinance 일봉 · 구간 라벨은 1년 가격 위치 + 고점 대비 낙폭 + 이동평균 이격률(국채는 금리 위치 1/3/5년)을 내부 블렌드해 결정하며 자산 간 비교가 아닙니다. 투자 조언이 아니며 참고용입니다. · 2026년 12월 3일 (목요일)
-    </p>
-  </div>
+  <footer class="foot">
+    <p>구간 라벨은 1년 가격 위치 + 고점 대비 낙폭 + 이동평균 이격률(국채는 금리 위치 1/3/5년)을 내부 블렌드해 결정하며 자산 간 비교가 아닙니다. 밸류에이션(PER·MVRV·실질금리)과 추세는 점수에 반영하지 않습니다.</p>
+    <p>데이터 소스: yfinance 일봉 · 투자 조언이 아니며 참고용입니다. · 2026년 12월 3일 (목요일)</p>
+  </footer>
 </main>
 
 <script>
-function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('hidden');s.classList.toggle('flex');o.classList.toggle('hidden');}
+function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');if(s){s.classList.toggle('hidden');s.classList.toggle('flex');}if(o)o.classList.toggle('hidden');}
 function toggleTheme(){const h=document.documentElement,d=h.classList.contains('dark');h.classList.remove('dark','light');const t=d?'light':'dark';h.classList.add(t);localStorage.setItem('theme',t);updateThemeIcons(t);}
-function updateThemeIcons(t){const i=t==='dark'?'light_mode':'dark_mode',l=t==='dark'?'Light Mode':'Dark Mode';const hb=document.getElementById('themeToggleHeader'),sb=document.getElementById('themeToggle');if(hb)hb.querySelector('.material-symbols-outlined').textContent=i;if(sb){sb.querySelector('.material-symbols-outlined').textContent=i;const ss=sb.querySelectorAll('span');if(ss.length>1)ss[1].textContent=l;}}
+function updateThemeIcons(t){const i=t==='dark'?'light_mode':'dark_mode',l=t==='dark'?'Light Mode':'Dark Mode';const hb=document.getElementById('themeToggleHeader'),sb=document.getElementById('themeToggle');if(hb){const hs=hb.querySelector('.material-symbols-outlined');if(hs)hs.textContent=i;}if(sb){const ss=sb.querySelectorAll('span');if(ss.length)ss[0].textContent=i;if(ss.length>1)ss[1].textContent=l;}}
 document.addEventListener('DOMContentLoaded',function(){updateThemeIcons(document.documentElement.classList.contains('dark')?'dark':'light');});
 </script>
 </body>
