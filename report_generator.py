@@ -38,6 +38,51 @@ def _owner_nav_links(date_str: str, project_dir: str | None = None) -> dict:
     return links
 
 
+def _sidebar_nav_ctx(
+    date_str: str,
+    active_nav: str = "portfolio",
+    nav_prefix: str = "",
+    project_dir: str | None = None,
+) -> dict:
+    """공유 사이드바 파셜(_sidebar.html)이 필요로 하는 전체 context 를 만든다.
+
+    trend / scanner / asset_monitor / detail 페이지가 동일한 사이드바를 렌더하도록
+    nav_* 링크 + Risk 페이지 링크 + active 플래그 + nav_prefix 를 한곳에서 생성한다.
+    메뉴 항목/순서/링크 대상은 report_template · portfolio_stops 와 동일하게 유지된다.
+
+    nav_prefix: 루트 기준 페이지는 '' (기본), details/ 하위 페이지는 '../'.
+    링크 경로는 모두 루트 상대(report_{date}.html 등)로 두고, _sidebar.html 이
+    각 href 앞에 nav_prefix 를 붙인다.
+    """
+    if project_dir is None:
+        project_dir = os.path.dirname(os.path.abspath(__file__))
+    ctx = {
+        "date": date_str,
+        "date_ko": _date_ko(date_str),
+        "nav_prefix": nav_prefix,
+        "active_nav": active_nav,
+        "nav_portfolio": f"report_{date_str}.html",
+        "nav_scanner": f"scanner_{date_str}.html",
+        "nav_trend": f"trend_{date_str}.html",
+        # Risk 페이지 — 파일명은 결정적이라 사전 링크 가능 (기존 인라인 사이드바와 동일 동작)
+        "portfolio_stop_page_me": f"portfolio_stops_{date_str}.html",
+        "portfolio_stop_page_wife": None,
+        "portfolio_stop_summary": None,  # 사이드바는 page_me 를 우선 사용하므로 None 이어도 무방
+        **_owner_nav_links(date_str, project_dir),
+    }
+    # non-me owner(wife 등) Risk 페이지 링크
+    try:
+        from portfolio_paths import discover_portfolios, PRIMARY_OWNER
+        for _o, _ in discover_portfolios(project_dir):
+            if _o == PRIMARY_OWNER:
+                continue
+            _key = "portfolio_stop_page_wife" if _o == "wife" else f"portfolio_stop_page_{_o}"
+            ctx[_key] = f"portfolio_stops_{_o}_{date_str}.html"
+    except Exception:
+        pass
+    return ctx
+
+
 # ── 요일 한국어 변환 ──────────────────────────────────
 WEEKDAYS_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 
@@ -649,12 +694,7 @@ def generate_scanner_pages(
     date_str = meta.get("date", datetime.now().strftime("%Y-%m-%d"))
     fetched_at = meta.get("generated_at", "")
 
-    nav = {
-        "nav_portfolio": f"report_{date_str}.html",
-        "nav_scanner": f"scanner_{date_str}.html",
-        "nav_trend": f"trend_{date_str}.html",
-        **_owner_nav_links(date_str),
-    }
+    nav = _sidebar_nav_ctx(date_str, active_nav="scanner")
 
     sp100 = scanner_sp100 or {}
     etf = scanner_etf or {}
@@ -748,12 +788,8 @@ def generate_asset_monitor_page(assets: list, output_dir: str,
     env = Environment(loader=FileSystemLoader(template_dir), autoescape=False)
     template = env.get_template("asset_monitor.html")
     context = {
-        "date": date_str,
-        "date_ko": _date_ko(date_str),
+        **_sidebar_nav_ctx(date_str, active_nav="asset_monitor"),
         "assets": assets,
-        "nav_portfolio": f"report_{date_str}.html",
-        "nav_scanner": f"scanner_{date_str}.html",
-        "nav_trend": f"trend_{date_str}.html",
     }
     html = template.render(**context)
     os.makedirs(output_dir, exist_ok=True)
@@ -1169,14 +1205,9 @@ def generate_trend_page(
     user_category_data = _user_category_rows(latest_snap)
 
     context = {
-        # Nav
-        "nav_portfolio": f"report_{date_str}.html",
-        "nav_scanner": f"scanner_{date_str}.html",
-        "nav_trend": f"trend_{date_str}.html",
-        **_owner_nav_links(date_str),
+        # Nav (공유 사이드바 전체 context)
+        **_sidebar_nav_ctx(date_str, active_nav="trend"),
         # Meta
-        "date": date_str,
-        "date_ko": _date_ko(date_str),
         "data_days": data_days,
         # Summary
         "latest": latest,
@@ -1326,20 +1357,11 @@ def generate_detail_pages(
     meta = market_data.get("_meta", {})
     date_str = meta.get("date", datetime.now().strftime("%Y-%m-%d"))
 
-    # 상세 페이지 공통 네비게이션 — deploy 루트 기준 상대경로 (../)
-    nav_ctx = {
-        "nav_portfolio": f"../report_{date_str}.html",
-        "nav_scanner": f"../scanner_{date_str}.html",
-        "nav_trend": f"../trend_{date_str}.html",
-        "nav_archive": "../archive.html",
-    }
-    # wife 리포트가 존재하면 네비에 포함
-    try:
-        wife_rpt = os.path.join(os.path.dirname(os.path.abspath(output_dir)), f"report_wife_{date_str}.html")
-        if os.path.exists(wife_rpt):
-            nav_ctx["nav_wife"] = f"../report_wife_{date_str}.html"
-    except Exception:
-        pass
+    # 상세 페이지 공통 네비게이션 — 공유 사이드바(_sidebar.html) 사용.
+    # 상세 페이지는 reports/details/ 하위에 생성되므로 nav_prefix='../' 로 한 단계 상승.
+    # 링크는 모두 루트 상대(report_{date}.html 등)로 두고 사이드바가 '../' 접두사를 붙인다.
+    nav_ctx = _sidebar_nav_ctx(date_str, active_nav="detail", nav_prefix="../")
+    nav_ctx["nav_archive"] = "archive.html"  # defensive (사이드바 미사용, 하위호환 유지)
 
     os.makedirs(output_dir, exist_ok=True)
     generated = []

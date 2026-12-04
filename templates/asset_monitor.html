@@ -40,25 +40,8 @@ html.light .gauge-marker{background:#0f172a;box-shadow:0 0 0 2px rgba(255,255,25
 </head>
 <body class="bg-surface text-on-surface font-body">
 
-<!-- Sidebar -->
-<nav class="fixed left-0 top-0 h-full flex flex-col p-6 z-50 bg-[#0f172a] border-r border-white/10 font-body font-medium w-64 md:flex hidden" id="sidebar">
-  <div class="flex items-center gap-3 mb-10">
-    <div class="w-10 h-10 bg-[#00d2fd] rounded flex items-center justify-center"><span class="material-symbols-outlined text-[#004352]" style="font-variation-settings:'FILL' 1;">dashboard_customize</span></div>
-    <div><h2 class="text-lg font-black text-[#6dddff] leading-none">Signal Report</h2><p class="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Precision Curator</p></div>
-  </div>
-  <div class="space-y-2 flex-grow">
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="{{ nav_portfolio }}"><span class="material-symbols-outlined">dashboard</span><span>My Portfolio</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="{{ nav_scanner }}"><span class="material-symbols-outlined">analytics</span><span>Scanner</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_{{ date }}.html"><span class="material-symbols-outlined">shield</span><span>My Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="portfolio_stops_wife_{{ date }}.html"><span class="material-symbols-outlined">shield</span><span>Wife Risk</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all" href="{{ nav_trend }}"><span class="material-symbols-outlined">trending_up</span><span>Trend</span></a>
-    <a class="flex items-center gap-3 px-4 py-3 text-[#6dddff] bg-[#141f38] rounded-md shadow-[0_0_15px_rgba(109,221,255,0.1)]" href="#"><span class="material-symbols-outlined">candlestick_chart</span><span>Asset monitor</span></a>
-  </div>
-  <div class="pt-6 mt-6 border-t border-white/10 space-y-2">
-    <button onclick="toggleTheme()" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-white/10 hover:text-white transition-all w-full text-left" id="themeToggle"><span class="material-symbols-outlined">light_mode</span><span>Light Mode</span></button>
-    <div class="px-4 py-2 text-[10px] text-slate-500 leading-relaxed">{{ date_ko }}</div>
-  </div>
-</nav>
+<!-- Sidebar (공유 파셜) -->
+{% include "_sidebar.html" %}
 <div class="fixed inset-0 bg-black/50 z-40 hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <main class="md:ml-64 min-h-screen">
