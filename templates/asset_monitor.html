@@ -7,11 +7,25 @@
 <title>Asset Monitor — {{ date }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<!-- 공유 사이드바(_sidebar.html)용 Tailwind + Material Symbols. preflight 비활성화로 본문 CSS는 불변. -->
+<!-- 공유 사이드바(_sidebar.html)용 Tailwind + Material Symbols + 사이드바 폰트(Space Grotesk/Manrope/Inter). preflight 비활성화로 본문 CSS는 불변. -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>tailwind.config={darkMode:"class",corePlugins:{preflight:false}}</script>
+<script>tailwind.config={darkMode:"class",corePlugins:{preflight:false},theme:{extend:{fontFamily:{headline:["Space Grotesk"],body:["Manrope"],label:["Inter"]}}}}</script>
 <style>
+  /* ===== 공유 사이드바 스코프 리셋 ===== */
+  /* preflight:false 라서 _sidebar.html 의 <a>/<button> 에 브라우저 기본 스타일
+     (링크 밑줄·버튼 회색 배경·UA 폰트)이 남는다. 다른 페이지(full Tailwind preflight)와
+     동일하게 보이도록 #sidebar 범위에서만 최소 리셋. 본문 CSS 에는 영향 없음.
+     padding 등 유틸리티가 지정하는 속성은 건드리지 않아 specificity 충돌 없음. */
+  #sidebar { font-family: "Manrope", ui-sans-serif, system-ui, "IBM Plex Sans KR", sans-serif; }
+  #sidebar a { text-decoration: none; color: inherit; }
+  #sidebar button {
+    background-color: transparent; background-image: none; border: 0;
+    font-family: inherit; font-size: 100%; line-height: inherit;
+    color: inherit; cursor: pointer; margin: 0;
+  }
+
   /* ===== 디자인 토큰 ===== */
   :root, html.dark {
     --bg: #0C111B;
@@ -93,6 +107,14 @@
   .ov-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px; align-items: center; gap: 10px; }
   .ov-name { font-size: 13px; font-weight: 500; }
 
+  /* ===== 날짜 슬라이더 (최근 1년 point-in-time) ===== */
+  .date-slider { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .ds-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ds-label { font-size: 13px; color: var(--text-2); }
+  .ds-value { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+  .date-slider input[type=range] { width: 100%; accent-color: var(--cheap); cursor: pointer; height: 22px; }
+  .ds-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); }
+
   /* ===== 위치 막대 (공통) ===== */
   .track { position: relative; height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--cheap), var(--track-mid) 50%, var(--rich)); }
   .dot { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--card), 0 1px 3px rgba(0,0,0,.35); }
@@ -169,23 +191,24 @@
   </header>
 
   <section class="panel overview" aria-labelledby="ov-h">
+    {% if asset_history_json %}
+    <div class="date-slider" id="dateSlider">
+      <div class="ds-head"><span class="ds-label">평가 기준일 · 최근 1년에서 선택하면 그날 기준으로 평가가 바뀝니다</span><span class="ds-value mono" id="dsValue">{{ date }}</span></div>
+      <input type="range" id="dsRange" min="0" max="0" step="1" value="0" aria-label="평가 기준일 선택 (최근 1년)">
+      <div class="ds-ends"><span id="dsMin">1년 전</span><span id="dsMax">오늘</span></div>
+    </div>
+    {% endif %}
     <div class="ov-top">
       <h2 id="ov-h">한눈에 보기 · 1년 범위 내 위치</h2>
-      {% if zone_chips %}
-      <div class="chips">{% for c in zone_chips %}<span class="chip {{ c.zone }}">{{ c.label }} {{ c.count }}</span>{% endfor %}</div>
-      {% endif %}
+      <div class="chips" id="ovChips">{% for c in zone_chips %}<span class="chip {{ c.zone }}">{{ c.label }} {{ c.count }}</span>{% endfor %}</div>
     </div>
-    {% if overview_rows %}
-    <div class="ov-axis">{% for r in overview_rows %}<div class="ov-pin {{ 'up' if loop.index0 % 2 == 0 else 'down' }}" style="left:{{ r.axis_pos }}%"><div class="ov-label"><b>{{ r.name }}</b><span>{{ r.pos_disp }}</span></div><i class="ov-stem"></i><i class="ov-dot {{ r.zone }}"></i></div>{% endfor %}</div>
-    <div class="ov-rows">{% for r in overview_rows %}<div class="ov-row"><span class="ov-name">{{ r.name }}</span><div class="track sm"><i class="dot" style="left:{{ r.axis_pos }}%"></i></div><span class="badge sm {{ r.zone }}">{{ r.band_label }}</span></div>{% endfor %}</div>
+    <div class="ov-axis" id="ovAxis">{% for r in overview_rows %}<div class="ov-pin {{ 'up' if loop.index0 % 2 == 0 else 'down' }}" style="left:{{ r.axis_pos }}%"><div class="ov-label"><b>{{ r.name }}</b><span>{{ r.pos_disp }}</span></div><i class="ov-stem"></i><i class="ov-dot {{ r.zone }}"></i></div>{% endfor %}</div>
+    <div class="ov-rows" id="ovRows">{% for r in overview_rows %}<div class="ov-row"><span class="ov-name">{{ r.name }}</span><div class="track sm"><i class="dot" style="left:{{ r.axis_pos }}%"></i></div><span class="badge sm {{ r.zone }}">{{ r.band_label }}</span></div>{% endfor %}</div>
     <div class="ov-ends"><span>← 1년 저점 · 분할매수 참고 쪽</span><span>1년 고점 · 신규 매수 자제 쪽 →</span></div>
-    <p class="ov-note">국채는 고금리 = 저평가이므로 같은 방향으로 맞추기 위해 (100 − 금리 위치)로 표시합니다.</p>
-    {% else %}
-    <p class="ov-note">표시할 자산 데이터가 없습니다.</p>
-    {% endif %}
+    <p class="ov-note">국채는 고금리 = 저평가이므로 같은 방향으로 맞추기 위해 (100 − 금리 위치)로 표시합니다.{% if not overview_rows %} · 표시할 자산 데이터가 없습니다.{% endif %}</p>
   </section>
 
-  <section class="grid" aria-label="자산별 상세">
+  <section class="grid" id="assetGrid" aria-label="자산별 상세">
     {% for a in assets %}
     <article class="card">
       <div class="card-head">
@@ -243,5 +266,96 @@ function toggleTheme(){const h=document.documentElement,d=h.classList.contains('
 function updateThemeIcons(t){const i=t==='dark'?'light_mode':'dark_mode',l=t==='dark'?'Light Mode':'Dark Mode';const hb=document.getElementById('themeToggleHeader'),sb=document.getElementById('themeToggle');if(hb){const hs=hb.querySelector('.material-symbols-outlined');if(hs)hs.textContent=i;}if(sb){const ss=sb.querySelectorAll('span');if(ss.length)ss[0].textContent=i;if(ss.length>1)ss[1].textContent=l;}}
 document.addEventListener('DOMContentLoaded',function(){updateThemeIcons(document.documentElement.classList.contains('dark')?'dark':'light');});
 </script>
+{% if asset_history_json %}
+<script>const ASSET_HISTORY = {{ asset_history_json }};</script>
+<script>
+(function(){
+  if (typeof ASSET_HISTORY === 'undefined' || !ASSET_HISTORY) return;
+  var H = ASSET_HISTORY, dates = H.dates || [];
+  if (!dates.length) return;
+
+  var ZONE_OF = {green:'z-cheap', teal:'z-low', neutral:'z-neutral', amber:'z-high', red:'z-hot'};
+  var ZONE_ORDER = ['z-cheap','z-low','z-neutral','z-high','z-hot'];
+  function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function signed(v){ if(v==null) return 'N/A'; return (v>=0?'+':'') + v + '%'; }
+
+  function overviewFrom(cards){
+    var rows=[], counts={};
+    cards.forEach(function(a){
+      if(a.status!=='OK' || !a.band || !a.ranges || !a.ranges.length) return;
+      var pos1=a.ranges[0].pos; if(pos1==null) return;
+      var isY=!!a.is_yield;
+      var axis = Math.round((isY?(100-pos1):pos1)*10)/10;
+      var zone = ZONE_OF[a.band.tone] || 'z-neutral';
+      var disp = isY ? ('100 − '+pos1+' = '+axis) : (pos1+'%');
+      rows.push({name:a.name, axis:axis, disp:disp, zone:zone, label:a.band.label});
+      counts[zone]=(counts[zone]||0)+1;
+    });
+    rows.sort(function(x,y){return x.axis-y.axis;});
+    var chips = ZONE_ORDER.filter(function(z){return counts[z];}).map(function(z){
+      var r=rows.find(function(rr){return rr.zone===z;});
+      return {zone:z, count:counts[z], label:(r?r.label:z)};
+    });
+    return {rows:rows, chips:chips};
+  }
+
+  function renderOverview(cards){
+    var ov=overviewFrom(cards);
+    var chipsEl=document.getElementById('ovChips');
+    var axisEl=document.getElementById('ovAxis');
+    var rowsEl=document.getElementById('ovRows');
+    if(chipsEl) chipsEl.innerHTML = ov.chips.map(function(c){return '<span class="chip '+c.zone+'">'+esc(c.label)+' '+c.count+'</span>';}).join('');
+    if(axisEl) axisEl.innerHTML = ov.rows.map(function(r,i){return '<div class="ov-pin '+(i%2===0?'up':'down')+'" style="left:'+r.axis+'%"><div class="ov-label"><b>'+esc(r.name)+'</b><span>'+esc(r.disp)+'</span></div><i class="ov-stem"></i><i class="ov-dot '+r.zone+'"></i></div>';}).join('');
+    if(rowsEl) rowsEl.innerHTML = ov.rows.map(function(r){return '<div class="ov-row"><span class="ov-name">'+esc(r.name)+'</span><div class="track sm"><i class="dot" style="left:'+r.axis+'%"></i></div><span class="badge sm '+r.zone+'">'+esc(r.label)+'</span></div>';}).join('');
+  }
+
+  function cardHTML(a){
+    var zone = a.band ? (ZONE_OF[a.band.tone]||'z-neutral') : 'z-neutral';
+    var dateLine = (a.is_yield?'금리 · ':'')+'기준일 '+esc(a.as_of||'N/A')+(a.status!=='OK'?(' · '+esc(a.status)):'');
+    var zoneBlock = a.band
+      ? '<span class="badge '+zone+'">'+esc(a.band.label)+'</span><span class="act">'+esc(a.band.action)+'</span>'
+      : '<span class="badge z-neutral">산정 불가</span>';
+    var nearHigh = a.near_high ? '<span class="act warn">'+(a.is_yield?'저금리(고평가) 주의':'고점 매수 주의')+'</span>' : '';
+    var positions='';
+    if(a.ranges && a.ranges.length){
+      var axisLbl = a.is_yield ? ['고금리 (저평가)','저금리 (고평가)'] : ['저점','고점'];
+      var rowsHtml = a.ranges.map(function(r){
+        var dot = (r.pos!=null) ? '<i class="dot" style="left:'+(a.is_yield?(100-r.pos):r.pos)+'%"></i>' : '';
+        var posv = a.is_yield ? ('금리 '+(r.pos!=null?r.pos:'—')+'%') : ((r.pos!=null?r.pos:'—')+'%');
+        var rng = (a.is_yield?'저금리–고금리':'저점–고점')+' '+esc(r.low||'—')+' – '+esc(r.high||'—');
+        return '<div class="pos-row"><span class="pos-p">'+r.years+'Y</span><div class="track">'+dot+'</div><span class="pos-v">'+posv+'</span><span class="pos-range">'+rng+'</span></div>';
+      }).join('');
+      positions = '<div class="positions"><div class="axis"><span>'+axisLbl[0]+'</span><span>'+axisLbl[1]+'</span></div>'+rowsHtml+'</div>';
+    }
+    var metrics='';
+    if(!a.is_yield){
+      metrics += '<div class="metric"><span>52주 고점 대비</span><b>'+(a.drawdown_pct!=null?('-'+a.drawdown_pct+'%'):'N/A')+'</b></div>';
+      metrics += '<div class="metric"><span>200일 이격률</span><b>'+(a.sma_gap_pct!=null?signed(a.sma_gap_pct):'N/A')+'</b></div>';
+    }
+    metrics += '<div class="metric"><span>200일선</span><b>'+(a.above_sma200==null?'N/A':(a.above_sma200?'위 ▲':'아래 ▼'))+'</b></div>';
+    metrics += '<div class="metric"><span>3개월 변화</span><b>'+(a.change_3m_pct!=null?signed(a.change_3m_pct):'N/A')+'</b></div>';
+    return '<article class="card"><div class="card-head"><div class="id"><div class="name"><h3>'+esc(a.name)+'</h3><span class="tk">'+esc(a.symbol)+'</span></div><div class="price">'+esc(a.value_disp)+'</div><div class="date">'+dateLine+'</div></div><div class="zone">'+zoneBlock+nearHigh+'</div></div>'+positions+'<div class="metrics">'+metrics+'</div></article>';
+  }
+
+  function renderDate(d){
+    var cards = H.by_date[d]; if(!cards) return;
+    var grid=document.getElementById('assetGrid');
+    if(grid) grid.innerHTML = cards.map(cardHTML).join('');
+    renderOverview(cards);
+    var val=document.getElementById('dsValue'); if(val) val.textContent=d;
+  }
+
+  var range=document.getElementById('dsRange');
+  var last=dates.length-1;
+  var dsMin=document.getElementById('dsMin'), dsMax=document.getElementById('dsMax'), val=document.getElementById('dsValue');
+  if(range){ range.max=String(last); range.value=String(last); range.addEventListener('input', function(){ renderDate(dates[parseInt(range.value,10)]); }); }
+  if(dsMin) dsMin.textContent=dates[0];
+  if(dsMax) dsMax.textContent=dates[last];
+  if(val) val.textContent=dates[last];
+  // 초기 = 최신(서버렌더와 동일). JS 재렌더로 일관성 보장.
+  renderDate(dates[last]);
+})();
+</script>
+{% endif %}
 </body>
 </html>

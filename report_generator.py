@@ -829,20 +829,38 @@ def _asset_overview(assets: list) -> tuple[list, list]:
 
 def generate_asset_monitor_page(assets: list, output_dir: str,
                                 date_str: str | None = None,
-                                template_dir: str | None = None) -> str:
-    """5대 자산 고점/저점 모니터 페이지 렌더 (가격 기반). 반환: 저장 경로."""
+                                template_dir: str | None = None,
+                                history: dict | None = None) -> str:
+    """5대 자산 고점/저점 모니터 페이지 렌더 (가격 기반). 반환: 저장 경로.
+
+    history(build_asset_monitor_history 결과)가 주어지면 지난 1년 날짜별 시점일치
+    평가를 JSON으로 임베드하고, 날짜 슬라이더로 그날 기준 평가를 재렌더한다.
+    기본(서버렌더) 화면은 슬라이더 최신 위치(history.latest, 없으면 assets)로 맞춘다.
+    """
+    import json as _json
     if date_str is None:
         date_str = datetime.now().strftime("%Y-%m-%d")
     if template_dir is None:
         template_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
     env = Environment(loader=FileSystemLoader(template_dir), autoescape=False)
     template = env.get_template("asset_monitor.html")
+
+    # history 가 유효하면 서버렌더 기본값을 슬라이더 최신 위치와 일치시킨다
+    asset_history = None
+    if history and history.get("dates") and history.get("by_date"):
+        latest_key = history.get("latest") or history["dates"][-1]
+        latest_cards = history["by_date"].get(latest_key)
+        if latest_cards:
+            assets = latest_cards
+        asset_history = history
+
     overview_rows, zone_chips = _asset_overview(assets)
     context = {
         **_sidebar_nav_ctx(date_str, active_nav="asset_monitor"),
         "assets": assets,
         "overview_rows": overview_rows,
         "zone_chips": zone_chips,
+        "asset_history_json": _json.dumps(asset_history, ensure_ascii=False) if asset_history else None,
     }
     html = template.render(**context)
     os.makedirs(output_dir, exist_ok=True)

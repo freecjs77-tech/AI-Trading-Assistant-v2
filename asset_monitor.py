@@ -133,21 +133,57 @@ def _fmt_value(x: float, meta: dict) -> str:
     return f"{meta.get('prefix','')}{body}{meta.get('suffix','')}"
 
 
-def _compute_one(meta: dict, close, today_str: str) -> dict:
-    """단일 자산 종가 Series → 카드 페이로드 dict."""
+def _normalize_close(close):
+    """종가 Series 인덱스를 tz 제거 + 자정 정규화(일 단위). 날짜 기준 슬라이스를 안전하게.
+
+    여러 자산(거래소 tz 상이)·임의 날짜 T 로 point-in-time 슬라이스를 할 때 tz 혼선을
+    막는다. 롤링/최소·최대는 구성 종가 집합이 동일해 결과 불변.
+    """
+    idx = close.index
+    try:
+        if getattr(idx, "tz", None) is not None:
+            idx = idx.tz_localize(None)
+    except (TypeError, AttributeError):
+        pass
+    out = close.copy()
+    out.index = idx.normalize()
+    return out[~out.index.duplicated(keep="last")]
+
+
+def _missing_payload(meta: dict) -> dict:
+    return {
+        "id": meta["id"], "name": meta["name"], "symbol": meta["symbol"],
+        "is_yield": meta["is_yield"], "unit": meta["unit"],
+        "value": None, "value_disp": "N/A", "as_of": None,
+        "status": "MISSING", "ranges": [], "band": None,
+        "near_high": False, "drawdown_pct": None, "sma_gap_pct": None,
+        "above_sma200": None, "change_3m_pct": None,
+    }
+
+
+def _compute_at(meta: dict, close, ref_ts, dd_ser=None, gap_ser=None) -> dict | None:
+    """정규화된 종가 Series + 기준일 ref_ts(Timestamp) → 그 시점 카드 페이로드.
+
+    close/dd_ser/gap_ser 는 _normalize_close 로 정규화된 전체 시계열(미래 포함 가능).
+    ref_ts 이하 데이터만 사용해 point-in-time 평가한다. ref_ts 이하 데이터가 없으면 None.
+    신선도(STALE)는 ref_ts 기준(선택일에 데이터가 붙어있는지)으로 판정한다.
+    """
     is_yield = meta["is_yield"]
-    last = float(close.iloc[-1])
-    last_date = close.index[-1].date()
-    # 신선도
-    lag_days = (datetime.strptime(today_str, "%Y-%m-%d").date() - last_date).days
+    sub = close[close.index <= ref_ts]
+    if len(sub) == 0:
+        return None
+    last = float(sub.iloc[-1])
+    last_ts = sub.index[-1]
+    last_date = last_ts.date()
+    lag_days = (ref_ts.normalize() - last_ts).days
     status = "STALE" if lag_days > STALE_MAX_LAG_DAYS else "OK"
 
-    # 1/3/5년 range position
+    # 1/3/5년 range position (앵커 = 선택일의 마지막 종가일)
     ranges = []
     rp = {}
     for yrs in RANGE_WINDOWS_YEARS:
-        cutoff = close.index[-1] - timedelta(days=int(yrs * 365.25))
-        win = close[close.index >= cutoff]
+        cutoff = last_ts - timedelta(days=int(yrs * 365.25))
+        win = sub[sub.index >= cutoff]
         lo, hi = (float(win.min()), float(win.max())) if len(win) >= 2 else (None, None)
         pos = range_pos(last, lo, hi)
         rp[yrs] = pos
@@ -158,35 +194,33 @@ def _compute_one(meta: dict, close, today_str: str) -> dict:
             "high": _fmt_value(hi, meta) if hi is not None else None,
         })
 
-    # 5년 분포 기반 D/G 백분위 (가격 자산만)
+    # 5년 분포 기반 D/G 백분위 (가격 자산만) — 각 과거일은 그날까지의 분포로 point-in-time
     dd_now = gap_now = dd_pctile = gap_pctile = None
-    if not is_yield:
-        dd_days = DRAWDOWN_HIGH_DAYS_BTC if meta["id"] == "BTC" else DRAWDOWN_HIGH_DAYS
-        dd_ser = _drawdown_series(close, dd_days)
-        gap_ser = _sma_gap_series(close, SMA_GAP_WINDOW)
-        cutoff5 = close.index[-1] - timedelta(days=int(PERCENTILE_WINDOW_YEARS * 365.25))
-        dd_5y = dd_ser[dd_ser.index >= cutoff5].dropna().tolist()
-        gap_5y = gap_ser[gap_ser.index >= cutoff5].dropna().tolist()
-        dd_now = float(dd_ser.iloc[-1]) if dd_ser.notna().iloc[-1] else None
-        gap_now = float(gap_ser.iloc[-1]) if gap_ser.notna().iloc[-1] else None
+    if not is_yield and dd_ser is not None and gap_ser is not None:
+        dd_sub = dd_ser[dd_ser.index <= ref_ts]
+        gap_sub = gap_ser[gap_ser.index <= ref_ts]
+        cutoff5 = last_ts - timedelta(days=int(PERCENTILE_WINDOW_YEARS * 365.25))
+        dd_5y = dd_sub[dd_sub.index >= cutoff5].dropna().tolist()
+        gap_5y = gap_sub[gap_sub.index >= cutoff5].dropna().tolist()
+        dd_now = float(dd_sub.iloc[-1]) if len(dd_sub) and dd_sub.notna().iloc[-1] else None
+        gap_now = float(gap_sub.iloc[-1]) if len(gap_sub) and gap_sub.notna().iloc[-1] else None
         if len(dd_5y) >= MIN_OBS_FOR_5Y and dd_now is not None:
             dd_pctile = percentile(dd_5y, dd_now)
         if len(gap_5y) >= MIN_OBS_FOR_5Y and gap_now is not None:
             gap_pctile = percentile(gap_5y, gap_now)
 
-    # 구간 블렌드
     if is_yield:
         pos_internal = pos_internal_yield(rp.get(1), rp.get(3), rp.get(5))
     else:
         pos_internal = pos_internal_price(rp.get(1), dd_pctile, gap_pctile)
     band = band_for(pos_internal) if status == "OK" else None
 
-    # 추세 참고
-    sma200 = close.rolling(SMA_GAP_WINDOW, min_periods=SMA_GAP_WINDOW).mean()
-    above_sma = (last > float(sma200.iloc[-1])) if sma200.notna().iloc[-1] else None
+    # 추세 참고 (ref_ts 이하만)
+    sma200 = sub.rolling(SMA_GAP_WINDOW, min_periods=SMA_GAP_WINDOW).mean()
+    above_sma = (last > float(sma200.iloc[-1])) if len(sma200) and sma200.notna().iloc[-1] else None
     chg_3m = None
-    if len(close) > TREND_CHANGE_DAYS:
-        base = float(close.iloc[-1 - TREND_CHANGE_DAYS])
+    if len(sub) > TREND_CHANGE_DAYS:
+        base = float(sub.iloc[-1 - TREND_CHANGE_DAYS])
         if base != 0:
             chg_3m = round((last / base - 1.0) * 100.0, 1)
 
@@ -210,21 +244,94 @@ def _compute_one(meta: dict, close, today_str: str) -> dict:
     }
 
 
+def _rolls_for(meta: dict, close):
+    """가격 자산의 낙폭/이격 시계열(정규화 close 기준). 금리형은 (None, None)."""
+    if meta["is_yield"]:
+        return None, None
+    dd_days = DRAWDOWN_HIGH_DAYS_BTC if meta["id"] == "BTC" else DRAWDOWN_HIGH_DAYS
+    return _drawdown_series(close, dd_days), _sma_gap_series(close, SMA_GAP_WINDOW)
+
+
+def _compute_one(meta: dict, close, today_str: str) -> dict:
+    """단일 자산 종가 Series → 오늘 기준 카드 페이로드 dict (하위호환 래퍼)."""
+    import pandas as pd
+    closeN = _normalize_close(close)
+    dd_ser, gap_ser = _rolls_for(meta, closeN)
+    ref_ts = pd.Timestamp(datetime.strptime(today_str, "%Y-%m-%d").date())
+    payload = _compute_at(meta, closeN, ref_ts, dd_ser, gap_ser)
+    return payload if payload is not None else _missing_payload(meta)
+
+
 def build_asset_monitor(today: str | None = None) -> list[dict]:
-    """5자산 순회 → 카드 페이로드 리스트. 수집 실패 자산은 MISSING."""
+    """5자산 순회 → 오늘 기준 카드 페이로드 리스트. 수집 실패 자산은 MISSING."""
     today_str = today or date.today().strftime("%Y-%m-%d")
     out = []
     for meta in ASSETS:
         close = fetch_asset_history(meta["symbol"])
         if close is None or len(close) < SMA_GAP_WINDOW:
-            out.append({
-                "id": meta["id"], "name": meta["name"], "symbol": meta["symbol"],
-                "is_yield": meta["is_yield"], "unit": meta["unit"],
-                "value": None, "value_disp": "N/A", "as_of": None,
-                "status": "MISSING", "ranges": [], "band": None,
-                "near_high": False, "drawdown_pct": None, "sma_gap_pct": None,
-                "above_sma200": None, "change_3m_pct": None,
-            })
+            out.append(_missing_payload(meta))
             continue
         out.append(_compute_one(meta, close, today_str))
     return out
+
+
+def build_asset_monitor_history(today: str | None = None,
+                                lookback_days: int = 365) -> dict:
+    """지난 lookback_days(기본 1년) 거래일별 시점일치 평가를 미리 계산.
+
+    반환: {"dates": ["YYYY-MM-DD", ...오름차순],
+            "latest": "YYYY-MM-DD",
+            "by_date": {"YYYY-MM-DD": [자산 페이로드 5개], ...}}
+
+    - 추가 네트워크 없음: 자산별 6년 시계열을 1회 fetch 후 날짜별 슬라이스로 재계산.
+    - 마스터 축: 지수(^GSPC 우선) 거래일 1년치. 각 자산은 해당일 이하 마지막 종가 사용
+      (주말/휴장 공백은 자산별로 흡수). 데이터 없는 자산·날짜는 MISSING.
+    """
+    import pandas as pd
+    today_str = today or date.today().strftime("%Y-%m-%d")
+    today_ts = pd.Timestamp(datetime.strptime(today_str, "%Y-%m-%d").date())
+    start_ts = today_ts - timedelta(days=int(lookback_days))
+
+    series: dict = {}
+    rolls: dict = {}
+    for meta in ASSETS:
+        close = fetch_asset_history(meta["symbol"])
+        if close is None or len(close) < SMA_GAP_WINDOW:
+            series[meta["id"]] = None
+            rolls[meta["id"]] = (None, None)
+            continue
+        cN = _normalize_close(close)
+        series[meta["id"]] = cN
+        rolls[meta["id"]] = _rolls_for(meta, cN)
+
+    # 마스터 거래일 축 — 지수 우선, 없으면 가용 자산 순
+    master_idx = None
+    for pref in ("SPX", "NDX", "GOLD", "BTC", "US10Y"):
+        s = series.get(pref)
+        if s is not None:
+            master_idx = s.index
+            break
+    if master_idx is None:
+        return {"dates": [], "latest": today_str, "by_date": {}}
+
+    master_dates = [d for d in master_idx if start_ts <= d <= today_ts]
+    master_dates = sorted(set(master_dates))
+    if not master_dates:
+        return {"dates": [], "latest": today_str, "by_date": {}}
+
+    by_date: dict = {}
+    for T in master_dates:
+        key = T.strftime("%Y-%m-%d")
+        cards = []
+        for meta in ASSETS:
+            cN = series.get(meta["id"])
+            if cN is None:
+                cards.append(_missing_payload(meta))
+                continue
+            dd_ser, gap_ser = rolls.get(meta["id"], (None, None))
+            payload = _compute_at(meta, cN, T, dd_ser, gap_ser)
+            cards.append(payload if payload is not None else _missing_payload(meta))
+        by_date[key] = cards
+
+    dates = [T.strftime("%Y-%m-%d") for T in master_dates]
+    return {"dates": dates, "latest": dates[-1], "by_date": by_date}

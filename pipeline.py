@@ -467,10 +467,17 @@ def run_pipeline(project_dir: str, skip_ocr: bool = False, skip_fetch: bool = Fa
         else:
             print("[Step 4f] Asset monitor (5대 자산 고점/저점)...")
             try:
-                from asset_monitor import build_asset_monitor
+                from asset_monitor import build_asset_monitor, build_asset_monitor_history
                 from report_generator import generate_asset_monitor_page
                 _assets = build_asset_monitor(today)
-                _am_out = generate_asset_monitor_page(_assets, reports_dir, today)
+                # 최근 1년 날짜별 시점일치 평가(슬라이더용) — 추가 네트워크 없이 재계산.
+                # 실패해도 단일일 페이지는 정상 생성되도록 fail-soft.
+                try:
+                    _am_history = build_asset_monitor_history(today, lookback_days=365)
+                except Exception as _hist_e:
+                    print(f"  WARN 자산 모니터 히스토리 생성 실패 (슬라이더 비활성): {_hist_e}")
+                    _am_history = None
+                _am_out = generate_asset_monitor_page(_assets, reports_dir, today, history=_am_history)
                 _ok = sum(1 for a in _assets if a.get("status") == "OK")
                 print(f"  OK 자산 모니터 -> {_am_out} ({_ok}/{len(_assets)} 정상)")
             except Exception as _ame:
