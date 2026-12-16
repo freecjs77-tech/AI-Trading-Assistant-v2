@@ -1,10 +1,11 @@
 name: Daily Trading Report
 
-# UTC 20:00 (KST 05:00) 평일 장마감 후 자동 실행
-# GitHub Actions 스케줄 지연(통상 ~1시간)을 감안해 1시간 더 앞당김 → 실제 실행 목표 KST 06:00
+# UTC 22:07 (KST 07:07) 평일 미국 장마감 후 자동 실행
+# 장마감: EST 기간 UTC 21:00(KST 06:00) / EDT 기간 UTC 20:00(KST 05:00) → 연중 마감 후 1~2시간
+# 정각(:00) 혼잡을 피해 :07 사용. GitHub schedule 지연은 여전히 발생할 수 있음 (2026-11~12 실측 4~19시간)
 on:
   schedule:
-    - cron: '0 20 * * 1-5'
+    - cron: '7 22 * * 1-5'
   workflow_dispatch:
 
 concurrency:

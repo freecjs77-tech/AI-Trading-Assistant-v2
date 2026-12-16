@@ -18,7 +18,7 @@ GitHub Pages에서 리포트를 서빙하고, GitHub Actions로 파이프라인�
 
 ## 배포 (GitHub Pages + Actions)
 - **리포트 URL**: https://freecjs77-tech.github.io/AI-Trading-Assistant-v2/
-- **자동 실행**: 매일 UTC 21:30 (EST 16:30, KST 06:30) 평일 장마감 후
+- **자동 실행**: 평일 UTC 22:07 (KST 07:07, EST 17:07 / EDT 18:07) 미국 장마감 후 — GitHub schedule 지연으로 실제 실행은 수 시간 늦어질 수 있음
 - **수동 실행**: GitHub Actions 탭 → Daily Trading Report → Run workflow
 - **워크플로우**: `.github/workflows/daily-report.yml`
 - **배포 스크립트**: `generate_site.py` → `deploy/` 디렉토리 생성 → gh-pages 브랜치 배포
